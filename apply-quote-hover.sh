@@ -6,7 +6,9 @@
 #
 # Installs QuoteSourceTip.qml next to ii's clock files and puts it on the quote
 # in both clock styles: DigitalClock.qml (the quote ClockText, the style in
-# use) and CookieQuote.qml. Only one line is added to each; imports untouched.
+# use) and CookieQuote.qml; imports untouched. The digital quote also wraps:
+# fixed width (about 26x its font size, so the clock is always placed for
+# the same size), at most 2 lines, "..." if still longer.
 # quote.sh writes ~/.local/state/ii-overlay/quote.json ({shown, character, anime});
 # the tooltip only appears when "shown" equals the quote on screen.
 set -uo pipefail
@@ -28,7 +30,7 @@ python3 -I - "$CLOCK" "$REPO_CLOCK" <<'PY'
 import sys, pathlib
 clock, repo = map(pathlib.Path, sys.argv[1:3])
 MARK = "[rice-recovery] quote source"
-VERSION = "[rice-recovery] quote source v2"
+VERSION = "[rice-recovery] quote source v3"  # v3: also wraps the digital quote (max 2 lines)
 
 def patch(name, anchor, line):
     p = clock / name
@@ -47,6 +49,14 @@ def patch(name, anchor, line):
 
 patch("DigitalClock.qml",
       "        text: Config.options.background.widgets.clock.quote.text\n        animateChange: false\n",
+      "        // " + VERSION + ": wrap long quotes (max 2 lines) so they stay on screen\n"
+      "        wrapMode: Text.WordWrap\n"
+      "        maximumLineCount: 2\n"
+      "        elide: Text.ElideRight\n"
+      "        // Fixed width: the clock's size (ii uses it to place the clock when the\n"
+      "        // wallpaper changes) no longer depends on which quote is showing.\n"
+      "        Layout.preferredWidth: font.pixelSize * 26\n"
+      "        Layout.maximumWidth: font.pixelSize * 26\n"
       "        QuoteSourceTip { quoteText: Config.options.background.widgets.clock.quote.text } // " + VERSION + "\n")
 patch("CookieQuote.qml",
       "    readonly property string quoteText: Config.options.background.widgets.clock.quote.text\n",

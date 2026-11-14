@@ -106,7 +106,7 @@ fi
 
 # 6b2. who said the clock quote, on hover (patches ii's CookieQuote.qml)
 CQ="$HOME/.config/quickshell/ii/modules/ii/background/widgets/clock/CookieQuote.qml"
-if grep -qF '[rice-recovery] quote source v2' "$CQ" 2>/dev/null && grep -qF '[rice-recovery] quote source v2' "$(dirname "$CQ")/DigitalClock.qml" 2>/dev/null && cmp -s "$O/quickshell/QuoteSourceTip.qml" "$(dirname "$CQ")/QuoteSourceTip.qml"; then ok "quote source on hover"
+if grep -qF '[rice-recovery] quote source v3' "$CQ" 2>/dev/null && grep -qF '[rice-recovery] quote source v3' "$(dirname "$CQ")/DigitalClock.qml" 2>/dev/null && cmp -s "$O/quickshell/QuoteSourceTip.qml" "$(dirname "$CQ")/QuoteSourceTip.qml"; then ok "quote source on hover"
 else
   fix "add 'who said it' hover to the clock quote"
   $CHECK || "$O/apply-quote-hover.sh" || warn "apply-quote-hover.sh failed (ii's CookieQuote.qml changed upstream?)"
