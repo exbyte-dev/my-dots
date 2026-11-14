@@ -8,7 +8,7 @@
 # Settings (~/.config/illogical-impulse/overlay.json, Settings > Extras):
 #   quotes.enable      on/off (default on)
 #   quotes.showSource  append "  ~ Character, Anime" (default off)
-#   quotes.maxLength   longest quote allowed, in characters (default 130)
+#   quotes.maxLength   longest quote allowed, in characters (default 140)
 # Writes background.widgets.clock.quote.text in ii's config.json in place;
 # ii notices and updates the clock. Also writes who said it to
 # ~/.local/state/ii-overlay/quote.json (hover tooltip on the quote).
@@ -29,7 +29,7 @@ except Exception:
     s = {}
 if not s.get("enable", True) and flag != "--force":
     sys.exit(3)
-maxlen = int(s.get("maxLength", 130))
+maxlen = int(s.get("maxLength", 140))
 show = bool(s.get("showSource", False))
 render = lambda q: q["text"] + (f'  ~ {q["character"]}, {q["anime"]}' if show else "")
 quotes = [q for q in json.load(open(lst)) if q.get("text") and len(q["text"]) <= maxlen]

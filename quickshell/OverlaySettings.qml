@@ -51,7 +51,7 @@ Singleton {
                 property bool enable: true
                 property int changeWith: 0 // 0: each wallpaper change, 1: hourly, 2: daily
                 property bool showSource: false
-                property int maxLength: 130
+                property int maxLength: 140
             }
             property JsonObject networkMeter: JsonObject {
                 property bool enable: true
