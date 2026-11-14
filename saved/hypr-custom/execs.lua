@@ -11,6 +11,9 @@ hl.on("hyprland.start", function ()
     -- GTK side is normally synced by kded6, which ii stops in Hyprland.
     hl.exec_cmd("gsettings set org.gnome.desktop.interface icon-theme Papirus-Dark")
 
+    -- Bottom audio visualizer (supervised; Super+Alt+V toggles).
+    hl.exec_cmd("$HOME/.local/share/ii-overlay/visualizer/run.sh --loop")
+
     -- Random wallpaper from ~/Pictures/Wallpapers at login, then every 30 minutes.
     hl.exec_cmd("$HOME/.local/share/ii-overlay/wallpaper-rotate.sh --loop")
 end)
