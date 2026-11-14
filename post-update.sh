@@ -1,0 +1,120 @@
+#!/usr/bin/env bash
+# Re-apply every personal tweak that ii's "./setup install" overwrites.
+# Run it right after updating ii (see ~/rice-recovery/RECOVERY.md, "Updating safely").
+#
+#   post-update.sh          apply; idempotent, a second run changes nothing
+#   post-update.sh --check  only report what would change (exit 1 if anything would)
+#
+# What it keeps in place:
+#   - kitty uses zsh (ii ships "shell fish")
+#   - Chrome, VS Code, Claude Desktop, Antigravity: --password-store=kwallet6
+#   - ii's gnome-keyring start line stays commented out (KWallet serves secrets)
+#   - Hyprland's Secret portal uses KWallet
+#   - the user D-Bus override that makes org.freedesktop.secrets start ksecretd
+#   - the network meter in the bar
+#   - explicit install marks ii demotes on every run (asks for sudo if needed)
+# It never touches ~/.zshrc, ~/.config/hypr/custom/ or ii's config.json
+# (the installer leaves those alone). Log: ~/rice-recovery/logs/post-update-<time>.log
+set -uo pipefail
+
+O="$HOME/.local/share/ii-overlay"
+CHECK=false
+[[ "${1:-}" == "--check" ]] && CHECK=true
+LOG="$HOME/rice-recovery/logs/post-update-$(date +%Y%m%d-%H%M%S)$($CHECK && echo -check).log"
+mkdir -p "$(dirname "$LOG")"
+exec > >(tee "$LOG") 2>&1
+
+changes=0; problems=0; shell_restart=false
+ok()   { echo "ok     $*"; }
+fix()  { changes=$((changes + 1)); if $CHECK; then echo "WOULD  $*"; else echo "FIX    $*"; fi; }
+warn() { problems=$((problems + 1)); echo "!!     $*"; }
+apply() { $CHECK || "$@"; }
+
+echo "=== post-update $($CHECK && echo '(check only)') $(date -Is)"
+
+# 1. kitty: zsh
+K="$HOME/.config/kitty/kitty.conf"
+if [[ ! -f "$K" ]]; then warn "$K missing"
+elif grep -qx 'shell zsh' "$K"; then ok "kitty uses zsh"
+elif grep -q '^shell ' "$K"; then fix "kitty: $(grep -m1 '^shell ' "$K") -> shell zsh"; apply sed -i 's/^shell .*/shell zsh/' "$K"
+else fix "kitty: add 'shell zsh'"; $CHECK || echo 'shell zsh' >> "$K"; fi
+
+# 2. password store for Chromium/Electron apps (read by their launchers in both sessions)
+for f in chrome-flags.conf code-flags.conf claude-desktop-flags.conf antigravity-ide-flags.conf; do
+  p="$HOME/.config/$f"
+  if grep -qx -- '--password-store=kwallet6' "$p" 2>/dev/null; then ok "$f: kwallet6"
+  elif grep -q -- '--password-store=' "$p" 2>/dev/null; then
+    fix "$f: $(grep -o -- '--password-store=[A-Za-z0-9_-]*' "$p" | head -1) -> kwallet6"
+    apply sed -i 's/--password-store=[A-Za-z0-9_-]*/--password-store=kwallet6/' "$p"
+  else fix "$f: add --password-store=kwallet6"; $CHECK || echo '--password-store=kwallet6' >> "$p"; fi
+done
+
+# 3. ii must not start gnome-keyring (any active line in ~/.config/hypr/hyprland/)
+H="$HOME/.config/hypr/hyprland"
+active="$(grep -rnE '^\s*[^-[:space:]].*gnome-keyring-daemon' "$H" 2>/dev/null)"
+if [[ -n "$active" ]]; then
+  while IFS=: read -r file line _; do
+    fix "comment out gnome-keyring start: ${file#"$HOME"/}:$line"
+    apply sed -i "${line}s|^\(\s*\)|\1-- [rice-recovery] disabled, KWallet serves secrets: |" "$file"
+  done <<<"$active"
+elif grep -rq 'gnome-keyring-daemon' "$H" 2>/dev/null; then ok "ii's gnome-keyring line is commented out"
+else ok "ii no longer starts gnome-keyring (line gone upstream)"; fi
+
+# 4. Secret portal -> KWallet in Hyprland
+P="$HOME/.config/xdg-desktop-portal/hyprland-portals.conf"
+if [[ ! -f "$P" ]]; then warn "$P missing (ii changed its portal setup?)"
+elif grep -qE '^\s*org\.freedesktop\.impl\.portal\.Secret\s*=\s*kwallet\s*$' "$P"; then ok "Secret portal = kwallet"
+elif grep -q 'org.freedesktop.impl.portal.Secret' "$P"; then fix "Secret portal -> kwallet"; apply sed -i 's/^\s*org\.freedesktop\.impl\.portal\.Secret\s*=.*/org.freedesktop.impl.portal.Secret = kwallet/' "$P"
+elif grep -q '^\[preferred\]' "$P"; then fix "add Secret portal = kwallet"; apply sed -i '/^\[preferred\]/a org.freedesktop.impl.portal.Secret = kwallet' "$P"
+else warn "$P has no [preferred] section; not editing"; fi
+
+# 5. D-Bus activation of org.freedesktop.secrets -> ksecretd (ii doesn't touch this; check anyway)
+D="$HOME/.local/share/dbus-1/services/org.freedesktop.secrets.service"
+if grep -qx 'Exec=/usr/bin/ksecretd' "$D" 2>/dev/null; then ok "D-Bus override for org.freedesktop.secrets"
+else fix "recreate $D"; $CHECK || { mkdir -p "$(dirname "$D")"; printf '[D-BUS Service]\nName=org.freedesktop.secrets\nExec=/usr/bin/ksecretd\n' > "$D"; }; fi
+
+# 6. network meter in the bar
+BAR="$HOME/.config/quickshell/ii/modules/ii/bar"
+if grep -qF '// [rice-recovery] network meter' "$BAR/BarContent.qml" 2>/dev/null && cmp -s "$O/quickshell/NetworkSpeed.qml" "$BAR/NetworkSpeed.qml"; then ok "network meter in the bar"
+else
+  fix "install the network meter into the bar"
+  if ! $CHECK; then "$O/apply-netspeed.sh" || warn "apply-netspeed.sh failed (BarContent.qml changed upstream?)"; shell_restart=true; fi
+fi
+
+# 7. explicit install marks (ii's yay --asdeps demotes already-installed packages on every run)
+TS="$(cat "$HOME/rice-recovery/backups/LATEST" 2>/dev/null)"
+EX="$HOME/rice-recovery/backups/$TS/system/explicit.txt"
+if [[ -f "$EX" ]]; then
+  mapfile -t demoted < <(comm -12 <(sort "$EX") <(pacman -Qqd | sort))
+  if (( ${#demoted[@]} )); then fix "restore explicit marks: ${demoted[*]}"; apply sudo pacman -D --asexplicit "${demoted[@]}"
+  else ok "explicit install marks"; fi
+else warn "Phase 1 package list not found ($EX)"; fi
+[[ "$(pacman-conf IgnoreGroup)" == *illogical-impulse* ]] && ok "IgnoreGroup = illogical-impulse" || warn "IgnoreGroup = illogical-impulse missing from /etc/pacman.conf (see steps/31-post-install.sh)"
+
+# 8. things to look at by hand
+for f in hyprlock.conf.new hypridle.conf.new; do
+  [[ -f "$HOME/.config/hypr/$f" ]] && warn "ii left ~/.config/hypr/$f (compare with ${f%.new}, then delete it)"
+done
+raw="$(cd "$HOME" && Hyprland --verify-config -c "$HOME/.config/hypr/hyprland.lua" 2>&1 | sed 's/\x1b\[[0-9;]*m//g')"
+if ! grep -q 'Config parsing result' <<<"$raw"; then
+  warn "could not run 'Hyprland --verify-config': $(tail -1 <<<"$raw")"
+else
+  v="$(sed -n '/Config parsing result/,$p' <<<"$raw" | grep -v '^\s*$' | tail -n +2)"
+  [[ "$v" == "config ok" ]] && ok "Hyprland config ok" || { warn "Hyprland config has errors:"; echo "$v" | sed 's/^/         /'; }
+fi
+
+# 9. restart the ii shell so bar changes show (only inside Hyprland)
+if $shell_restart && [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]]; then
+  echo "restarting the ii shell"
+  pkill -x qs; sleep 1
+  hyprctl dispatch 'hl.dsp.exec_cmd("qs -c ii")' >/dev/null
+fi
+
+echo
+if $CHECK; then
+  echo "=== $changes would change, $problems need attention"
+  (( changes == 0 && problems == 0 ))
+else
+  echo "=== $changes fixed, $problems need attention. Log: $LOG"
+  (( problems == 0 ))
+fi

@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Snapshot the personal ii config into this repo and commit it (local only).
+#   save.sh ["commit message"]
+# Saves ~/.config/hypr/custom/ and ~/.config/illogical-impulse/config.json
+# into saved/. Run it after changing settings you'd like to keep.
+set -euo pipefail
+O="$HOME/.local/share/ii-overlay"
+mkdir -p "$O/saved/hypr-custom" "$O/saved/illogical-impulse"
+rsync -a --delete "$HOME/.config/hypr/custom/" "$O/saved/hypr-custom/"
+cp -f "$HOME/.config/illogical-impulse/config.json" "$O/saved/illogical-impulse/config.json"
+cd "$O"
+git add -A
+if git diff --cached --quiet; then
+  echo "nothing new to save"
+  exit 0
+fi
+git commit -q -m "${1:-Save hypr custom config and ii config.json}"
+git log -1 --oneline
