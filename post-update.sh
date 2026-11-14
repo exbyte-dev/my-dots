@@ -14,6 +14,7 @@
 #   - Settings > Extras page (visualizer, wallpaper rotation, meter, face unlock)
 #   - the network meter in the bar
 #   - Howdy face unlock on ii's lock screen
+#   - who said the clock quote, shown on hover
 #   - Papirus icons (kde-material-you-colors config, Qt and GTK)
 #   - explicit install marks ii demotes on every run (asks for sudo if needed)
 # It never touches ~/.zshrc, ~/.config/hypr/custom/ or ii's config.json
@@ -101,6 +102,14 @@ if grep -qF '[rice-recovery] howdy v2' "$LOCK/LockContext.qml" 2>/dev/null && gr
 else
   fix "add Howdy face unlock to ii's lock screen"
   $CHECK || "$O/apply-howdy-lock.sh" || warn "apply-howdy-lock.sh failed (ii's lock code changed upstream?). Password unlock still works."
+fi
+
+# 6b2. who said the clock quote, on hover (patches ii's CookieQuote.qml)
+CQ="$HOME/.config/quickshell/ii/modules/ii/background/widgets/clock/CookieQuote.qml"
+if grep -qF '[rice-recovery] quote source v1' "$CQ" 2>/dev/null; then ok "quote source on hover"
+else
+  fix "add 'who said it' hover to the clock quote"
+  $CHECK || "$O/apply-quote-hover.sh" || warn "apply-quote-hover.sh failed (ii's CookieQuote.qml changed upstream?)"
 fi
 
 # 6c. Papirus icons: kde-material-you-colors re-applies its icon setting on every wallpaper change

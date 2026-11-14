@@ -114,13 +114,13 @@
         "placementStrategy": "leastBusy",
         "quote": {
           "enable": true,
-          "text": "There are no regrets. If one can be proud of one's life, one should not wish for another chance."
+          "text": "Whatever happens, happens."
         },
         "showOnlyWhenLocked": false,
         "style": "digital",
         "styleLocked": "cookie",
-        "x": 69.5,
-        "y": 267.5
+        "x": 1271,
+        "y": 507.5
       },
       "weather": {
         "enable": false,
