@@ -50,6 +50,7 @@ Singleton {
             property JsonObject quotes: JsonObject {
                 property bool enable: true
                 property int changeWith: 0 // 0: each wallpaper change, 1: hourly, 2: daily
+                property bool includeOther: true // also philosophers, writers, ... (kind "other")
                 property bool showSource: false
                 property int maxLength: 140
             }

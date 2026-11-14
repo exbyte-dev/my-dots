@@ -80,7 +80,7 @@
       "workspaceZoom": 1.07
     },
     "thumbnailPath": "",
-    "wallpaperPath": "/home/exbyte/Pictures/Wallpapers/lantern-light-room.png",
+    "wallpaperPath": "/home/exbyte/Pictures/Wallpapers/11703372.png",
     "widgets": {
       "clock": {
         "cookie": {
@@ -114,13 +114,13 @@
         "placementStrategy": "leastBusy",
         "quote": {
           "enable": true,
-          "text": "Fear. That is what we live with. And we live it everyday. Only in death are we free of it."
+          "text": "Men in general judge more from appearances than from reality. All men have eyes, but few have the gift of penetration."
         },
         "showOnlyWhenLocked": false,
         "style": "digital",
         "styleLocked": "cookie",
-        "x": 303,
-        "y": 327.5
+        "x": 126,
+        "y": 627.5
       },
       "weather": {
         "enable": false,

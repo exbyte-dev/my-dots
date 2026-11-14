@@ -1,14 +1,16 @@
 #!/usr/bin/env bash
-# Put a random anime quote under ii's desktop clock.
+# Put a random quote (anime, plus philosophers/writers if enabled) under ii's desktop clock.
 #   quote.sh          pick a new quote now (never the one already showing)
 #   quote.sh --force  same, even when "Random quote" is off in Settings > Extras
 #
 # Quotes: ~/.local/share/ii-overlay/quotes/quotes.json (add your own:
-#   {"text": "...", "character": "...", "anime": "...", "source": "mine"})
+#   {"text": "...", "character": "...", "anime": "...", "kind": "anime", "source": "mine"}
+#   or for anyone else: "anime": "", "kind": "other"). Keep out quotes that mention god.
 # Settings (~/.config/illogical-impulse/overlay.json, Settings > Extras):
-#   quotes.enable      on/off (default on)
-#   quotes.showSource  append "  ~ Character, Anime" (default off)
-#   quotes.maxLength   longest quote allowed, in characters (default 140)
+#   quotes.enable        on/off (default on)
+#   quotes.includeOther  also non-anime quotes (default on)
+#   quotes.showSource    append "  ~ Character, Anime" (default off)
+#   quotes.maxLength     longest quote allowed, in characters (default 140)
 # Writes background.widgets.clock.quote.text in ii's config.json in place;
 # ii notices and updates the clock. Also writes who said it to
 # ~/.local/state/ii-overlay/quote.json (hover tooltip on the quote).
@@ -31,8 +33,15 @@ if not s.get("enable", True) and flag != "--force":
     sys.exit(3)
 maxlen = int(s.get("maxLength", 140))
 show = bool(s.get("showSource", False))
-render = lambda q: q["text"] + (f'  ~ {q["character"]}, {q["anime"]}' if show else "")
-quotes = [q for q in json.load(open(lst)) if q.get("text") and len(q["text"]) <= maxlen]
+include_other = bool(s.get("includeOther", True))
+def render(q):
+    if not show:
+        return q["text"]
+    who = q.get("character", "") + (", " + q["anime"] if q.get("anime") else "")
+    return q["text"] + "  ~ " + who
+quotes = [q for q in json.load(open(lst))
+          if q.get("text") and len(q["text"]) <= maxlen
+          and (include_other or q.get("kind", "anime") == "anime")]
 if not quotes:
     sys.exit(4)
 try:
@@ -61,4 +70,4 @@ shown="$(jq -r '.shown' <<<"$text")"
 new="$(jq --arg t "$shown" '.background.widgets.clock.quote.text = $t | .background.widgets.clock.quote.enable = true' "$CONFIG")" \
   || { echo "could not update $CONFIG"; exit 1; }
 printf '%s\n' "$new" > "$CONFIG"   # in place: same file, so ii's watcher reloads it
-echo "$shown  ($(jq -r '.character + ", " + .anime' <<<"$text"))"
+echo "$shown  ($(jq -r '.character + (if .anime != "" then ", " + .anime else "" end)' <<<"$text"))"

@@ -94,7 +94,7 @@ ContentPage {
 
         ConfigSwitch {
             buttonIcon: "shuffle"
-            text: Translation.tr("Random anime quote (list: ~/.local/share/ii-overlay/quotes/quotes.json)")
+            text: Translation.tr("Random quote (list: ~/.local/share/ii-overlay/quotes/quotes.json)")
             checked: OverlaySettings.options.quotes.enable
             onCheckedChanged: OverlaySettings.options.quotes.enable = checked
         }
@@ -109,6 +109,12 @@ ContentPage {
                     { displayName: Translation.tr("Daily"), icon: "today", value: 2 }
                 ]
             }
+        }
+        ConfigSwitch {
+            buttonIcon: "menu_book"
+            text: Translation.tr("Also non-anime quotes (philosophers, writers, commanders)")
+            checked: OverlaySettings.options.quotes.includeOther
+            onCheckedChanged: OverlaySettings.options.quotes.includeOther = checked
         }
         ConfigSwitch {
             buttonIcon: "person"
