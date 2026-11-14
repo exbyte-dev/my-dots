@@ -5,7 +5,8 @@
 #   wallpaper-rotate.sh --loop    switch once the ii shell is up, then keep
 #                                 rotating as set in Settings > Extras
 #
-# Settings (~/.config/illogical-impulse/overlay.json, read every 30 s):
+# Settings (~/.config/illogical-impulse/overlay.json, read every 30 s;
+# a wallpaper picked by hand gets its new quote within 2 s):
 #   wallpaperRotation.enable           on/off (default on)
 #   wallpaperRotation.intervalMinutes  minutes between changes (default 30)
 # Picks from WALLPAPER_DIR (default ~/Pictures/Wallpapers), never the current
@@ -18,7 +19,8 @@ set -uo pipefail
 DIR="${WALLPAPER_DIR:-$HOME/Pictures/Wallpapers}"
 SETTINGS="$HOME/.config/illogical-impulse/overlay.json"
 CURRENT_FILE="$HOME/.local/state/quickshell/user/generated/wallpaper/path.txt"
-TICK=30
+TICK=30   # settings, rotation timer, hourly/daily quotes
+FAST=2    # check for a wallpaper picked by hand
 
 [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]] || { echo "not inside Hyprland, doing nothing"; exit 0; }
 
@@ -65,21 +67,25 @@ case "${1:-}" in
     if enabled; then change; fi
     # Fresh quote at login unless change() just did one.
     (( last_quote == 0 )) && quote_now
-    elapsed=0
+    elapsed=0; fast=0
+    # Every FAST s: has the wallpaper changed by hand (Ctrl+Super+T)? Only reads
+    # one small file. Every TICK s: settings, rotation timer, hourly/daily quotes.
     # 9>&-: the sleep must not inherit the lock, or a killed loop leaves it held.
-    while sleep "$TICK" 9>&-; do
+    while sleep "$FAST" 9>&-; do
+      p="$(< "$CURRENT_FILE")" 2>/dev/null
+      if [[ -n "$p" && "$p" != "$last_path" ]]; then
+        last_path="$p"
+        [[ "$(quote_mode)" == 0 ]] && quote_now
+      fi
+      fast=$(( fast + FAST ))
+      (( fast < TICK )) && continue
+      fast=0
       hyprctl version >/dev/null 2>&1 || exit 0   # this Hyprland session is gone
       if enabled; then
         elapsed=$(( elapsed + TICK ))
         if (( elapsed >= $(interval) )); then change; elapsed=0; fi
       else
         elapsed=0
-      fi
-      # Wallpaper picked by hand (Ctrl+Super+T): new quote too, in "with wallpaper" mode.
-      p="$(current_path)"
-      if [[ "$p" != "$last_path" ]]; then
-        last_path="$p"
-        [[ "$(quote_mode)" == 0 ]] && quote_now
       fi
       case "$(quote_mode)" in
         1) (( $(date +%s) - last_quote >= 3600 )) && quote_now ;;
