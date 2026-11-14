@@ -12,6 +12,8 @@
 #   - Hyprland's Secret portal uses KWallet
 #   - the user D-Bus override that makes org.freedesktop.secrets start ksecretd
 #   - the network meter in the bar
+#   - Howdy face unlock on ii's lock screen
+#   - Papirus icons (kde-material-you-colors config, Qt and GTK)
 #   - explicit install marks ii demotes on every run (asks for sudo if needed)
 # It never touches ~/.zshrc, ~/.config/hypr/custom/ or ii's config.json
 # (the installer leaves those alone). Log: ~/rice-recovery/logs/post-update-<time>.log
@@ -79,6 +81,31 @@ if grep -qF '// [rice-recovery] network meter' "$BAR/BarContent.qml" 2>/dev/null
 else
   fix "install the network meter into the bar"
   if ! $CHECK; then "$O/apply-netspeed.sh" || warn "apply-netspeed.sh failed (BarContent.qml changed upstream?)"; shell_restart=true; fi
+fi
+
+# 6b. Howdy face unlock on ii's lock screen (patches ii's lock QML; Quickshell hot-reloads it)
+LOCK="$HOME/.config/quickshell/ii/modules/common/panels/lock"
+if grep -qF '[rice-recovery] howdy' "$LOCK/LockContext.qml" 2>/dev/null && grep -qF '[rice-recovery] howdy' "$LOCK/LockScreen.qml" 2>/dev/null \
+   && cmp -s "$O/quickshell/howdy.conf" "$LOCK/pam/howdy.conf"; then ok "Howdy face unlock on the lock screen"
+else
+  fix "add Howdy face unlock to ii's lock screen"
+  $CHECK || "$O/apply-howdy-lock.sh" || warn "apply-howdy-lock.sh failed (ii's lock code changed upstream?). Password unlock still works."
+fi
+
+# 6c. Papirus icons: kde-material-you-colors re-applies its icon setting on every wallpaper change
+KM="$HOME/.config/kde-material-you-colors/config.conf"
+if [[ ! -f "$KM" ]]; then warn "$KM missing"
+elif grep -qx 'iconsdark = Papirus-Dark' "$KM" && grep -qx 'iconslight = Papirus-Light' "$KM"; then ok "kde-material-you-colors uses Papirus"
+else fix "kde-material-you-colors icons -> Papirus"; apply sed -i 's/^iconslight = .*/iconslight = Papirus-Light/; s/^iconsdark = .*/iconsdark = Papirus-Dark/' "$KM"; fi
+if [[ "$(kreadconfig6 --file kdeglobals --group Icons --key Theme)" == "Papirus-Dark" ]]; then ok "Qt icon theme Papirus-Dark"
+else fix "Qt icon theme -> Papirus-Dark"; apply /usr/lib/plasma-changeicons Papirus-Dark; fi
+# GTK is set directly: its usual sync (kded6) is stopped by ii in Hyprland.
+gtk_ini_other="$(grep -h '^gtk-icon-theme-name=' "$HOME"/.config/gtk-{3,4}.0/settings.ini 2>/dev/null | grep -v '=Papirus-Dark$')"
+if [[ "$(gsettings get org.gnome.desktop.interface icon-theme)" == "'Papirus-Dark'" && -z "$gtk_ini_other" ]]; then ok "GTK icon theme Papirus-Dark"
+else
+  fix "GTK icon theme -> Papirus-Dark"
+  apply gsettings set org.gnome.desktop.interface icon-theme 'Papirus-Dark'
+  for f in "$HOME"/.config/gtk-{3,4}.0/settings.ini; do [[ -f "$f" ]] && apply sed -i 's/^gtk-icon-theme-name=.*/gtk-icon-theme-name=Papirus-Dark/' "$f"; done
 fi
 
 # 7. explicit install marks (ii's yay --asdeps demotes already-installed packages on every run)

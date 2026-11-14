@@ -7,6 +7,10 @@ hl.on("hyprland.start", function ()
     -- Serve org.freedesktop.secrets (Zen, Bitwarden, gh, ...) from KWallet.
     hl.exec_cmd("/usr/bin/ksecretd")
 
+    -- Papirus icons for GTK apps. Qt gets them from kde-material-you-colors, but the
+    -- GTK side is normally synced by kded6, which ii stops in Hyprland.
+    hl.exec_cmd("gsettings set org.gnome.desktop.interface icon-theme Papirus-Dark")
+
     -- Random wallpaper from ~/Pictures/Wallpapers at login, then every 30 minutes.
     hl.exec_cmd("$HOME/.local/share/ii-overlay/wallpaper-rotate.sh --loop")
 end)
