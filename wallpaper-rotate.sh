@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Random wallpaper rotation for ii (illogical-impulse) in Hyprland.
+# Random wallpaper rotation (and the random clock quote) for ii in Hyprland.
 #
 #   wallpaper-rotate.sh           switch to a random wallpaper now
 #   wallpaper-rotate.sh --loop    switch once the ii shell is up, then keep
@@ -37,12 +37,23 @@ pick() {
     | grep -zvxF -- "$current" | shuf -z -n1 | tr -d '\0'
 }
 
+QUOTE="$HOME/.local/share/ii-overlay/quote.sh"
+quote_mode() { setting '.quotes.changeWith // 0' 0; }   # 0: with wallpaper, 1: hourly, 2: daily
+current_path() { cat "$CURRENT_FILE" 2>/dev/null; }
+last_path=""; last_quote=0; last_quote_day=""
+quote_now() { "$QUOTE" >/dev/null 2>&1; last_quote=$(date +%s); last_quote_day=$(date +%F); }
+
 change() {
   local f
   f="$(pick)"
   [[ -n "$f" ]] || { echo "no wallpapers in $DIR"; return 1; }
   echo "$(date '+%F %T') -> $f"
   qs -c ii ipc call wallpapers apply "$f"
+  # Wait (max 10 s) until ii has recorded the new wallpaper, then a new quote.
+  for _ in $(seq 20); do [[ "$(current_path)" == "$f" ]] && break; sleep 0.5; done
+  last_path="$(current_path)"
+  [[ "$(quote_mode)" == 0 ]] && quote_now
+  return 0
 }
 
 case "${1:-}" in
@@ -50,7 +61,10 @@ case "${1:-}" in
     exec 9>"${XDG_RUNTIME_DIR:-/tmp}/ii-wallpaper-rotate.lock"
     flock -n 9 || { echo "already running"; exit 0; }
     for _ in $(seq 60); do qs -c ii ipc show >/dev/null 2>&1 && break; sleep 1; done
-    enabled && change
+    last_path="$(current_path)"
+    if enabled; then change; fi
+    # Fresh quote at login unless change() just did one.
+    (( last_quote == 0 )) && quote_now
     elapsed=0
     # 9>&-: the sleep must not inherit the lock, or a killed loop leaves it held.
     while sleep "$TICK" 9>&-; do
@@ -61,6 +75,16 @@ case "${1:-}" in
       else
         elapsed=0
       fi
+      # Wallpaper picked by hand (Ctrl+Super+T): new quote too, in "with wallpaper" mode.
+      p="$(current_path)"
+      if [[ "$p" != "$last_path" ]]; then
+        last_path="$p"
+        [[ "$(quote_mode)" == 0 ]] && quote_now
+      fi
+      case "$(quote_mode)" in
+        1) (( $(date +%s) - last_quote >= 3600 )) && quote_now ;;
+        2) [[ "$(date +%F)" != "$last_quote_day" ]] && quote_now ;;
+      esac
     done
     ;;
   "") change ;;

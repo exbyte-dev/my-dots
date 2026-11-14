@@ -89,6 +89,45 @@ ContentPage {
     }
 
     ContentSection {
+        icon: "format_quote"
+        title: Translation.tr("Desktop clock quote")
+
+        ConfigSwitch {
+            buttonIcon: "shuffle"
+            text: Translation.tr("Random anime quote (list: ~/.local/share/ii-overlay/quotes/quotes.json)")
+            checked: OverlaySettings.options.quotes.enable
+            onCheckedChanged: OverlaySettings.options.quotes.enable = checked
+        }
+        ContentSubsection {
+            title: Translation.tr("New quote")
+            ConfigSelectionArray {
+                currentValue: OverlaySettings.options.quotes.changeWith
+                onSelected: newValue => OverlaySettings.options.quotes.changeWith = newValue
+                options: [
+                    { displayName: Translation.tr("With wallpaper"), icon: "wallpaper", value: 0 },
+                    { displayName: Translation.tr("Hourly"), icon: "schedule", value: 1 },
+                    { displayName: Translation.tr("Daily"), icon: "today", value: 2 }
+                ]
+            }
+        }
+        ConfigSwitch {
+            buttonIcon: "person"
+            text: Translation.tr("Show who said it")
+            checked: OverlaySettings.options.quotes.showSource
+            onCheckedChanged: OverlaySettings.options.quotes.showSource = checked
+        }
+        ConfigSpinBox {
+            icon: "short_text"
+            text: Translation.tr("Longest quote (characters)")
+            value: OverlaySettings.options.quotes.maxLength
+            from: 40
+            to: 300
+            stepSize: 10
+            onValueChanged: OverlaySettings.options.quotes.maxLength = value
+        }
+    }
+
+    ContentSection {
         icon: "network_check"
         title: Translation.tr("Bar")
 
