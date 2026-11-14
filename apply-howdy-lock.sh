@@ -23,17 +23,22 @@ fi
 [[ -f "$LOCK/LockContext.qml" && -f "$LOCK/LockScreen.qml" ]] || { echo "!! ii lock files not found in $LOCK"; exit 1; }
 install -Dm644 "$O/quickshell/howdy.conf" "$LOCK/pam/howdy.conf"
 
-python3 -I - "$LOCK" <<'PY'
+python3 -I - "$LOCK" "$REPO_LOCK" <<'PY'
 import sys, pathlib
 lock = pathlib.Path(sys.argv[1])
+repo = pathlib.Path(sys.argv[2])
 MARK = "[rice-recovery] howdy"
+VERSION = "[rice-recovery] howdy v2"  # v2: respects Settings > Extras > Face unlock
 
 def patch(path, edits):
     p = lock / path
     text = p.read_text()
-    if MARK in text:
+    if VERSION in text:
         print(f"already patched: {path}")
         return
+    if MARK in text:  # older version: start again from ii's original
+        text = (repo / path).read_text()
+        print(f"upgrading older patch: {path}")
     for anchor, insert, where in edits:
         n = text.count(anchor)
         if n != 1:
@@ -45,8 +50,8 @@ def patch(path, edits):
 
 patch("LockContext.qml", [
     ("    function tryUnlock(alsoInhibitIdle = false) {\n",
-     "        // [rice-recovery] howdy: Enter with an empty password field = face unlock\n"
-     "        if (root.currentText.length === 0) { root.tryFaceUnlock(); return; }\n",
+     "        // [rice-recovery] howdy v2: Enter with an empty password field = face unlock\n"
+     "        if (root.currentText.length === 0 && OverlaySettings.options.lock.faceUnlock) { root.tryFaceUnlock(); return; }\n",
      "after"),
     ("    function stopFingerPam() {\n",
      "        // [rice-recovery] howdy: also stop a running face scan\n"
@@ -57,7 +62,7 @@ patch("LockContext.qml", [
      "    // private PAM file pam/howdy.conf, run as the user. One scan (Howdy\n"
      "    // timeout 4 s) on lock and on Enter with an empty field.\n"
      "    function tryFaceUnlock() {\n"
-     "        if (!facePam.active) facePam.start();\n"
+     "        if (OverlaySettings.options.lock.faceUnlock && !facePam.active) facePam.start();\n"
      "    }\n"
      "\n"
      "    PamContext {\n"
@@ -78,7 +83,7 @@ patch("LockContext.qml", [
 ])
 patch("LockScreen.qml", [
     ("                    lockContext.tryFingerUnlock();\n",
-     "                    lockContext.tryFaceUnlock(); // [rice-recovery] howdy\n",
+     "                    lockContext.tryFaceUnlock(); // [rice-recovery] howdy v2\n",
      "after"),
 ])
 PY

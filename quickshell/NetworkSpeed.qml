@@ -31,7 +31,7 @@ Item {
 
     Timer {
         interval: root.updateInterval
-        running: true
+        running: root.visible // stops when hidden (Settings > Extras > Bar)
         repeat: true
         triggeredOnStart: true
         onTriggered: {

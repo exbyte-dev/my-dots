@@ -11,6 +11,7 @@
 #   - ii's gnome-keyring start line stays commented out (KWallet serves secrets)
 #   - Hyprland's Secret portal uses KWallet
 #   - the user D-Bus override that makes org.freedesktop.secrets start ksecretd
+#   - Settings > Extras page (visualizer, wallpaper rotation, meter, face unlock)
 #   - the network meter in the bar
 #   - Howdy face unlock on ii's lock screen
 #   - Papirus icons (kde-material-you-colors config, Qt and GTK)
@@ -75,9 +76,19 @@ D="$HOME/.local/share/dbus-1/services/org.freedesktop.secrets.service"
 if grep -qx 'Exec=/usr/bin/ksecretd' "$D" 2>/dev/null; then ok "D-Bus override for org.freedesktop.secrets"
 else fix "recreate $D"; $CHECK || { mkdir -p "$(dirname "$D")"; printf '[D-BUS Service]\nName=org.freedesktop.secrets\nExec=/usr/bin/ksecretd\n' > "$D"; }; fi
 
+# 6a. Settings > Extras page + the OverlaySettings singleton the extras read (must come first)
+IIQ="$HOME/.config/quickshell/ii"
+if grep -qF '// [rice-recovery] extras' "$IIQ/settings.qml" 2>/dev/null \
+   && cmp -s "$O/quickshell/OverlaySettings.qml" "$IIQ/modules/common/OverlaySettings.qml" \
+   && cmp -s "$O/quickshell/ExtrasConfig.qml" "$IIQ/modules/settings/ExtrasConfig.qml"; then ok "Settings > Extras page"
+else
+  fix "add the Extras page to ii's settings"
+  $CHECK || "$O/apply-settings.sh" || warn "apply-settings.sh failed (ii's settings.qml changed upstream?)"
+fi
+
 # 6. network meter in the bar
 BAR="$HOME/.config/quickshell/ii/modules/ii/bar"
-if grep -qF '// [rice-recovery] network meter' "$BAR/BarContent.qml" 2>/dev/null && cmp -s "$O/quickshell/NetworkSpeed.qml" "$BAR/NetworkSpeed.qml"; then ok "network meter in the bar"
+if grep -qF '// [rice-recovery] network meter v2' "$BAR/BarContent.qml" 2>/dev/null && cmp -s "$O/quickshell/NetworkSpeed.qml" "$BAR/NetworkSpeed.qml"; then ok "network meter in the bar"
 else
   fix "install the network meter into the bar"
   if ! $CHECK; then "$O/apply-netspeed.sh" || warn "apply-netspeed.sh failed (BarContent.qml changed upstream?)"; shell_restart=true; fi
@@ -85,7 +96,7 @@ fi
 
 # 6b. Howdy face unlock on ii's lock screen (patches ii's lock QML; Quickshell hot-reloads it)
 LOCK="$HOME/.config/quickshell/ii/modules/common/panels/lock"
-if grep -qF '[rice-recovery] howdy' "$LOCK/LockContext.qml" 2>/dev/null && grep -qF '[rice-recovery] howdy' "$LOCK/LockScreen.qml" 2>/dev/null \
+if grep -qF '[rice-recovery] howdy v2' "$LOCK/LockContext.qml" 2>/dev/null && grep -qF '[rice-recovery] howdy v2' "$LOCK/LockScreen.qml" 2>/dev/null \
    && cmp -s "$O/quickshell/howdy.conf" "$LOCK/pam/howdy.conf"; then ok "Howdy face unlock on the lock screen"
 else
   fix "add Howdy face unlock to ii's lock screen"

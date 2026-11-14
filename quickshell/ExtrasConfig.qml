@@ -1,0 +1,114 @@
+import QtQuick
+import QtQuick.Layouts
+import qs.services
+import qs.modules.common
+import qs.modules.common.widgets
+
+// [rice-recovery] Settings > Extras: the additions made on top of ii.
+// Values live in ~/.config/illogical-impulse/overlay.json (OverlaySettings).
+// Source of truth: ~/.local/share/ii-overlay/quickshell/ExtrasConfig.qml
+ContentPage {
+    forceWidth: true
+
+    ContentSection {
+        icon: "graphic_eq"
+        title: Translation.tr("Audio visualizer")
+
+        ConfigSwitch {
+            buttonIcon: "graphic_eq"
+            text: Translation.tr("Show bars along the bottom of the screen (Super+Alt+V)")
+            checked: OverlaySettings.options.visualizer.enable
+            onCheckedChanged: OverlaySettings.options.visualizer.enable = checked
+        }
+        ConfigSwitch {
+            buttonIcon: "desktop_windows"
+            text: Translation.tr("Only on empty workspaces (stops completely otherwise)")
+            checked: OverlaySettings.options.visualizer.emptyWorkspacesOnly
+            onCheckedChanged: OverlaySettings.options.visualizer.emptyWorkspacesOnly = checked
+        }
+        ContentSubsection {
+            title: Translation.tr("On battery")
+            ConfigSelectionArray {
+                currentValue: OverlaySettings.options.visualizer.onBattery
+                onSelected: newValue => OverlaySettings.options.visualizer.onBattery = newValue
+                options: [
+                    { displayName: Translation.tr("Off"), icon: "battery_saver", value: 0 },
+                    { displayName: Translation.tr("30 fps"), icon: "speed", value: 1 },
+                    { displayName: Translation.tr("60 fps"), icon: "bolt", value: 2 }
+                ]
+            }
+        }
+        ConfigSpinBox {
+            icon: "height"
+            text: Translation.tr("Height (% of screen)")
+            value: OverlaySettings.options.visualizer.heightPercent
+            from: 5
+            to: 50
+            stepSize: 1
+            onValueChanged: OverlaySettings.options.visualizer.heightPercent = value
+        }
+        ConfigSpinBox {
+            icon: "opacity"
+            text: Translation.tr("Opacity (%)")
+            value: OverlaySettings.options.visualizer.opacityPercent
+            from: 10
+            to: 100
+            stepSize: 5
+            onValueChanged: OverlaySettings.options.visualizer.opacityPercent = value
+        }
+        ConfigSpinBox {
+            icon: "view_column"
+            text: Translation.tr("Number of bars")
+            value: OverlaySettings.options.visualizer.bars
+            from: 8
+            to: 100
+            stepSize: 2
+            onValueChanged: OverlaySettings.options.visualizer.bars = value
+        }
+    }
+
+    ContentSection {
+        icon: "wallpaper"
+        title: Translation.tr("Wallpaper rotation")
+
+        ConfigSwitch {
+            buttonIcon: "shuffle"
+            text: Translation.tr("Random wallpaper from ~/Pictures/Wallpapers")
+            checked: OverlaySettings.options.wallpaperRotation.enable
+            onCheckedChanged: OverlaySettings.options.wallpaperRotation.enable = checked
+        }
+        ConfigSpinBox {
+            icon: "schedule"
+            text: Translation.tr("Change every (minutes)")
+            value: OverlaySettings.options.wallpaperRotation.intervalMinutes
+            from: 1
+            to: 720
+            stepSize: 5
+            onValueChanged: OverlaySettings.options.wallpaperRotation.intervalMinutes = value
+        }
+    }
+
+    ContentSection {
+        icon: "network_check"
+        title: Translation.tr("Bar")
+
+        ConfigSwitch {
+            buttonIcon: "swap_vert"
+            text: Translation.tr("Network meter (download / upload speed)")
+            checked: OverlaySettings.options.networkMeter.enable
+            onCheckedChanged: OverlaySettings.options.networkMeter.enable = checked
+        }
+    }
+
+    ContentSection {
+        icon: "lock"
+        title: Translation.tr("Lock screen")
+
+        ConfigSwitch {
+            buttonIcon: "face"
+            text: Translation.tr("Face unlock with Howdy (on lock, and Enter with an empty field)")
+            checked: OverlaySettings.options.lock.faceUnlock
+            onCheckedChanged: OverlaySettings.options.lock.faceUnlock = checked
+        }
+    }
+}

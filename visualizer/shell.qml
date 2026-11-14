@@ -1,10 +1,16 @@
-// [rice-recovery] Bottom audio visualizer for ii (Phase 4d).
-// Full-width vertical bars rising from the bottom edge, on the layer-shell
-// Bottom layer: above the wallpaper, below windows and the dock. Clicks pass
-// through. cava raw ascii output, stereo (mirrored around the center), 34 bars.
-// Color: ii's generated primary at ~50% opacity; follows wallpaper changes.
-// Hidden on a screen whose active workspace has a fullscreen window.
-// 60 fps on AC, 30 fps on battery.
+// [rice-recovery] Bottom audio visualizer for ii (v2).
+// Full-width vertical bars rising from the bottom edge, mirrored around the
+// center (cava stereo), in ii's accent color. Settings > Extras controls it
+// (~/.config/illogical-impulse/overlay.json, read live; never written here).
+//
+// - Shown only where it makes sense: enabled, not blocked by battery mode, no
+//   fullscreen window, and (by default) only on an empty workspace.
+// - cava runs only while at least one screen shows the bars, so it costs
+//   nothing while you work.
+// - Layer: Bottom (above the wallpaper, below windows and the dock). ii draws
+//   its wallpaper on the same layer and recreates that surface on reloads,
+//   which would cover the bars; so the window re-maps itself whenever
+//   "openlayer>>quickshell:background" is seen. Clicks pass through.
 // Started and supervised by run.sh (custom/execs.lua); Super+Alt+V toggles.
 import QtQuick
 import Quickshell
@@ -16,17 +22,32 @@ import Quickshell.Services.UPower
 ShellRoot {
     id: root
 
-    readonly property int barCount: 34
-    readonly property real heightFraction: 0.22  // peaks reach ~22% of screen height
-    readonly property real barWidthFraction: 0.65 // bar width / slot width
     readonly property real cornerRadius: 6
-    readonly property real barOpacity: 0.5
-    readonly property string dir: Quickshell.env("HOME") + "/.local/share/ii-overlay/visualizer"
+    readonly property real barWidthFraction: 0.65
+    readonly property string runtimeDir: Quickshell.env("XDG_RUNTIME_DIR") || "/tmp"
 
-    property var values: []           // 0..1 per bar
-    property color primary: "#ffb1c5" // replaced by ii's generated color
+    // ---- settings (read only) ----
+    FileView {
+        path: Quickshell.env("HOME") + "/.config/illogical-impulse/overlay.json"
+        watchChanges: true
+        onFileChanged: reload()
 
-    // ii's generated Material You colors (rewritten on every wallpaper change)
+        JsonAdapter {
+            id: settings
+            property JsonObject visualizer: JsonObject {
+                property bool enable: true
+                property bool emptyWorkspacesOnly: true
+                property int heightPercent: 22
+                property int opacityPercent: 50
+                property int bars: 34
+                property int onBattery: 1 // 0: off, 1: 30 fps, 2: 60 fps
+            }
+        }
+    }
+    readonly property var cfg: settings.visualizer
+
+    // ---- ii's accent color ----
+    property color primary: "#ffb1c5"
     FileView {
         id: colorsFile
         path: Quickshell.env("HOME") + "/.local/state/quickshell/user/generated/colors.json"
@@ -42,17 +63,61 @@ ShellRoot {
         }
     }
 
-    // cava, restarted with the other config when the power source changes
-    readonly property string cavaConfig: root.dir + (UPower.onBattery ? "/cava-30.conf" : "/cava-60.conf")
+    // ---- when to show ----
+    readonly property bool batteryBlocked: UPower.onBattery && root.cfg.onBattery === 0
+    function showOn(monitor) {
+        if (!root.cfg.enable || root.batteryBlocked || !monitor) return false;
+        const ws = monitor.activeWorkspace;
+        if (!ws || ws.hasFullscreen) return false;
+        if (root.cfg.emptyWorkspacesOnly && ws.toplevels.values.length > 0) return false;
+        return true;
+    }
+    readonly property bool anyVisible: Hyprland.monitors.values.some(m => root.showOn(m))
+
+    // Re-map above ii's wallpaper surface when ii recreates it.
+    property bool remapping: false
+    Timer {
+        id: remapTimer
+        interval: 150
+        onTriggered: root.remapping = false
+    }
+    Connections {
+        target: Hyprland
+        function onRawEvent(event) {
+            if (event.name === "openlayer" && event.data.trim() === "quickshell:background") {
+                root.remapping = true;
+                remapTimer.restart();
+            }
+        }
+    }
+
+    // ---- cava (config generated from settings) ----
+    property var values: [] // 0..1 per bar
+    readonly property int fps: (UPower.onBattery && root.cfg.onBattery === 1) ? 30 : 60
+    readonly property int barCount: Math.max(2, root.cfg.bars - root.cfg.bars % 2) // stereo needs an even count
+    readonly property string cavaConfig:
+        "[general]\nframerate = " + root.fps + "\nautosens = 1\nbars = " + root.barCount + "\n\n"
+        + "[output]\nmethod = raw\nraw_target = /dev/stdout\ndata_format = ascii\nascii_max_range = 1000\nchannels = stereo\n\n"
+        + "[smoothing]\nnoise_reduction = 40\n"
+
     onCavaConfigChanged: {
-        cava.running = false;
-        Qt.callLater(() => { cava.running = true; });
+        if (cava.running) {
+            cava.running = false;
+            cavaRestart.restart();
+        }
+    }
+    Timer {
+        id: cavaRestart
+        interval: 200
+        onTriggered: cava.running = Qt.binding(() => root.anyVisible)
     }
 
     Process {
         id: cava
-        running: true
-        command: ["cava", "-p", root.cavaConfig]
+        running: root.anyVisible
+        command: ["bash", "-c", "printf '%s' \"$1\" > \"$2\" && exec cava -p \"$2\"", "cava-wrap",
+                  root.cavaConfig, root.runtimeDir + "/ii-visualizer-cava.conf"]
+        onRunningChanged: if (!running) root.values = []
         stdout: SplitParser {
             onRead: data => {
                 const v = data.split(";").filter(s => s.length > 0).map(s => Math.min(1, Number(s) / 1000));
@@ -61,6 +126,7 @@ ShellRoot {
         }
     }
 
+    // ---- one window per screen ----
     Variants {
         model: Quickshell.screens
 
@@ -70,7 +136,7 @@ ShellRoot {
             screen: modelData
 
             readonly property var hyprMonitor: Hyprland.monitorFor(modelData)
-            visible: !(hyprMonitor?.activeWorkspace?.hasFullscreen ?? false)
+            visible: root.showOn(hyprMonitor) && !root.remapping
 
             WlrLayershell.layer: WlrLayer.Bottom
             WlrLayershell.namespace: "ii-overlay-visualizer" // not "quickshell:*": ii blurs those
@@ -80,7 +146,7 @@ ShellRoot {
                 left: true
                 right: true
             }
-            implicitHeight: Math.round(modelData.height * root.heightFraction)
+            implicitHeight: Math.round(modelData.height * root.cfg.heightPercent / 100)
             color: "transparent"
             mask: Region {} // empty input region: clicks go straight through
 
@@ -89,21 +155,20 @@ ShellRoot {
                 anchors.fill: parent
 
                 Repeater {
-                    model: root.barCount
+                    model: root.values.length
 
                     Rectangle {
                         required property int index
-                        readonly property real slot: area.width / root.barCount
+                        readonly property real slot: area.width / root.values.length
                         readonly property real level: root.values[index] ?? 0
 
                         width: slot * root.barWidthFraction
                         x: index * slot + (slot - width) / 2
-                        // Extend past the bottom edge by the radius so only the
-                        // top corners show as rounded.
+                        // Extend past the bottom edge so only the top corners look rounded.
                         height: level * area.height + root.cornerRadius
                         y: area.height - level * area.height
                         radius: root.cornerRadius
-                        color: Qt.rgba(root.primary.r, root.primary.g, root.primary.b, root.barOpacity)
+                        color: Qt.rgba(root.primary.r, root.primary.g, root.primary.b, root.cfg.opacityPercent / 100)
                         visible: level > 0.005
                     }
                 }
