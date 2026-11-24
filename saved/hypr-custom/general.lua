@@ -3,8 +3,8 @@
 -- matches Plasma's eDP-1 1920x1080@60, scale 1.
 hl.config({
     input = {
-        -- Plasma: LayoutList=us,gb. Switch with Super+Alt+K (custom/keybinds.lua).
-        kb_layout = "us,gb",
+        -- Plasma: LayoutList=gb,us. Switch with Super+Alt+K (custom/keybinds.lua).
+        kb_layout = "gb,us",
 
         touchpad = {
             natural_scroll = true,
@@ -17,3 +17,9 @@ hl.config({
         }
     }
 })
+
+-- Aula F75 Max (US ANSI) via its 2.4G receiver: always US, laptop stays gb.
+-- Wired/Bluetooth modes show up under other names: check `hyprctl devices`.
+for _, name in ipairs({ "2.4g-dongle", "2.4g-dongle-1", "2.4g-dongle-2", "2.4g-dongle-3" }) do
+    hl.device({ name = name, kb_layout = "us" })
+end

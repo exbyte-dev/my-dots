@@ -80,7 +80,7 @@
       "workspaceZoom": 1.07
     },
     "thumbnailPath": "",
-    "wallpaperPath": "/home/exbyte/Pictures/Wallpapers/11703372.png",
+    "wallpaperPath": "/home/exbyte/Pictures/Wallpapers/0204.jpg",
     "widgets": {
       "clock": {
         "cookie": {
@@ -114,13 +114,13 @@
         "placementStrategy": "leastBusy",
         "quote": {
           "enable": true,
-          "text": "Men in general judge more from appearances than from reality. All men have eyes, but few have the gift of penetration."
+          "text": "There is great satisfaction in fighting for the sake of gaining power, but it's joyless to fight for the sake of maintaining it."
         },
         "showOnlyWhenLocked": false,
         "style": "digital",
         "styleLocked": "cookie",
         "x": 126,
-        "y": 627.5
+        "y": 257.5
       },
       "weather": {
         "enable": false,
@@ -230,9 +230,11 @@
     "monochromeIcons": false,
     "pinnedApps": [
       "org.kde.dolphin",
+      "com.microsoft.vscode",
       "kitty",
-      "zen",
-      "com.microsoft.vscode"
+      "org.kde.konsole",
+      "windscribe",
+      "zen"
     ],
     "pinnedOnStartup": false
   },
@@ -313,7 +315,7 @@
     "timeout": 1000
   },
   "osk": {
-    "layout": "qwerty_full",
+    "layout": "English",
     "pinnedOnStartup": false
   },
   "overlay": {
@@ -429,10 +431,6 @@
         "toggles": [
           {
             "size": 2,
-            "type": "network"
-          },
-          {
-            "size": 2,
             "type": "bluetooth"
           },
           {
@@ -445,15 +443,23 @@
           },
           {
             "size": 2,
-            "type": "audio"
-          },
-          {
-            "size": 2,
             "type": "nightLight"
           },
           {
             "size": 1,
             "type": "easyEffects"
+          },
+          {
+            "size": 1,
+            "type": "powerProfile"
+          },
+          {
+            "size": 1,
+            "type": "network"
+          },
+          {
+            "size": 1,
+            "type": "notifications"
           }
         ]
       },

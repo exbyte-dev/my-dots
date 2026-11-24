@@ -6,5 +6,9 @@ hl.bind("SUPER + ALT + K", hl.dsp.exec_cmd("hyprctl switchxkblayout all next"), 
 -- [rice-recovery] Show / hide the bottom audio visualizer.
 hl.bind("SUPER + ALT + V", hl.dsp.exec_cmd("$HOME/.local/share/ii-overlay/visualizer/run.sh --toggle"), { description = "Shell: Toggle audio visualizer" })
 
+-- PrtSc opens Flameshot like on Plasma (replaces ii's grim fullscreen-to-clipboard bind).
+hl.unbind("Print")
+hl.bind("Print", hl.dsp.exec_cmd("flameshot gui"), { description = "Utilities: Screenshot (Flameshot)" })
+
 -- [rice-recovery] Floating terminal like the reference screenshot (rules in custom/rules.lua).
 hl.bind("SUPER + SHIFT + Return", hl.dsp.exec_cmd("kitty --class floating-term -o font_size=9 zsh -c 'fastfetch --config neofetch; exec zsh'"), { description = "App: Floating terminal" })

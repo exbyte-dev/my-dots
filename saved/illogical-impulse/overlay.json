@@ -1,9 +1,32 @@
 {
+    "autostart": {
+        "apps": [
+            {
+                "command": "thunderbird",
+                "enable": true,
+                "name": "Thunderbird",
+                "workspace": 3
+            },
+            {
+                "command": "flameshot",
+                "enable": true,
+                "name": "Flameshot",
+                "workspace": 0
+            }
+        ]
+    },
     "lock": {
         "faceUnlock": true
     },
     "networkMeter": {
         "enable": true
+    },
+    "quotes": {
+        "changeWith": 0,
+        "enable": true,
+        "includeOther": true,
+        "maxLength": 150,
+        "showSource": false
     },
     "visualizer": {
         "bars": 34,

@@ -16,4 +16,11 @@ hl.on("hyprland.start", function ()
 
     -- Random wallpaper from ~/Pictures/Wallpapers at login, then every 30 minutes.
     hl.exec_cmd("$HOME/.local/share/ii-overlay/wallpaper-rotate.sh --loop")
+
+    -- Startup apps (Thunderbird, ...): edit them in Settings > Extras > Startup apps.
+    hl.exec_cmd("$HOME/.local/share/ii-overlay/autostart.sh")
+
+    -- input-remapper: load the autoload presets (e.g. "maus" for the MX Anywhere 2S).
+    -- Plasma did this via the XDG autostart entry, which Hyprland doesn't run.
+    hl.exec_cmd("input-remapper-control --command stop-all && input-remapper-control --command autoload")
 end)
