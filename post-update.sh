@@ -11,14 +11,21 @@
 #   - ii's gnome-keyring start line stays commented out (KWallet serves secrets)
 #   - Hyprland's Secret portal uses KWallet
 #   - the user D-Bus override that makes org.freedesktop.secrets start ksecretd
+#   - gnome-keyring never starts, so ksecretd gets org.freedesktop.secrets at login:
+#     its systemd units masked, its D-Bus activation blocked, its PAM lines in
+#     /etc/pam.d/plasmalogin commented out (asks for sudo if needed)
+#   - ii's easyeffects start line stays off while easyeffects isn't installed
 #   - Settings > Extras page (visualizer, wallpaper rotation, meter, face unlock, startup apps)
 #   - the network meter in the bar
 #   - Howdy face unlock on ii's lock screen
 #   - who said the clock quote, shown on hover
 #   - Papirus icons (kde-material-you-colors config, Qt and GTK)
+#   - one cursor theme: KDE (and through kded6, GTK) uses the one ii gives Hyprland
+#   - the helper scripts hyprlock.conf calls (hyprlock is the fallback lock)
 #   - explicit install marks ii demotes on every run (asks for sudo if needed)
 # It never touches ~/.zshrc, ~/.config/hypr/custom/ or ii's config.json
-# (the installer leaves those alone). Log: ~/rice-recovery/logs/post-update-<time>.log
+# (the installer leaves those alone). hypridle.conf is personal too: ii's installer
+# leaves hypridle.conf.new next to it, and section 8 below reminds you. Log: ~/rice-recovery/logs/post-update-<time>.log
 set -uo pipefail
 
 O="$HOME/.local/share/ii-overlay"
@@ -64,6 +71,25 @@ if [[ -n "$active" ]]; then
 elif grep -rq 'gnome-keyring-daemon' "$H" 2>/dev/null; then ok "ii's gnome-keyring line is commented out"
 else ok "ii no longer starts gnome-keyring (line gone upstream)"; fi
 
+# 3b. ii starts easyeffects at login. It isn't installed here, so that start only fails;
+#     keep the line off, and turn it back on once easyeffects is installed.
+EE_MARK='-- [rice-recovery] disabled, easyeffects not installed: '
+ee_on="$(grep -rnE '^\s*hl\.exec_cmd\("easyeffects ' "$H" 2>/dev/null)"
+ee_off="$(grep -rnF -e "$EE_MARK" "$H" 2>/dev/null)"
+if command -v easyeffects >/dev/null 2>&1; then
+  if [[ -n "$ee_off" ]]; then
+    while IFS=: read -r file line _; do
+      fix "easyeffects is installed now: re-enable ii's start line ${file#"$HOME"/}:$line"
+      apply sed -i "${line}s|-- \[rice-recovery\] disabled, easyeffects not installed: ||" "$file"
+    done <<<"$ee_off"
+  else ok "easyeffects installed, ii starts it"; fi
+elif [[ -n "$ee_on" ]]; then
+  while IFS=: read -r file line _; do
+    fix "comment out ii's easyeffects start (not installed): ${file#"$HOME"/}:$line"
+    apply sed -i "${line}s|^\(\s*\)|\1$EE_MARK|" "$file"
+  done <<<"$ee_on"
+else ok "ii's easyeffects start is off (not installed)"; fi
+
 # 4. Secret portal -> KWallet in Hyprland
 P="$HOME/.config/xdg-desktop-portal/hyprland-portals.conf"
 if [[ ! -f "$P" ]]; then warn "$P missing (ii changed its portal setup?)"
@@ -76,6 +102,33 @@ else warn "$P has no [preferred] section; not editing"; fi
 D="$HOME/.local/share/dbus-1/services/org.freedesktop.secrets.service"
 if grep -qx 'Exec=/usr/bin/ksecretd' "$D" 2>/dev/null; then ok "D-Bus override for org.freedesktop.secrets"
 else fix "recreate $D"; $CHECK || { mkdir -p "$(dirname "$D")"; printf '[D-BUS Service]\nName=org.freedesktop.secrets\nExec=/usr/bin/ksecretd\n' > "$D"; }; fi
+
+# 5b. The override above only helps when nobody owns org.freedesktop.secrets yet.
+#     gnome-keyring (systemd socket, PAM auto_start) used to grab it first at login,
+#     so everything saved from Nov 14 to Nov 24 went there. Keep it from starting at all.
+for u in gnome-keyring-daemon.socket gnome-keyring-daemon.service; do
+  if [[ "$(systemctl --user is-enabled "$u" 2>/dev/null)" == masked ]]; then ok "$u masked"
+  else fix "mask $u"; apply systemctl --user mask "$u"; fi
+done
+GKD="$HOME/.local/share/dbus-1/services/org.gnome.keyring.service"
+if grep -qx 'Exec=/bin/false' "$GKD" 2>/dev/null; then ok "D-Bus override blocks org.gnome.keyring"
+else fix "recreate $GKD"; $CHECK || { mkdir -p "$(dirname "$GKD")"; printf '[D-BUS Service]\nName=org.gnome.keyring\n# [rice-recovery] KWallet serves secrets; never let D-Bus start gnome-keyring.\nExec=/bin/false\n' > "$GKD"; }; fi
+PAMF=/etc/pam.d/plasmalogin
+PAM_RE='^\s*-?(auth|password|session)\s+\S+\s+pam_gnome_keyring\.so'
+if [[ ! -f "$PAMF" ]]; then warn "$PAMF missing (login manager changed?); check its PAM file for pam_gnome_keyring.so"
+elif grep -qE "$PAM_RE" "$PAMF"; then
+  fix "comment out pam_gnome_keyring.so in $PAMF (backup: $PAMF.bak-keyring)"
+  apply sudo sh -c "cp -n '$PAMF' '$PAMF.bak-keyring' && sed -i -E 's/($PAM_RE.*)\$/# [rice-recovery] KWallet serves secrets: \\1/' '$PAMF'"
+else ok "PAM doesn't start gnome-keyring"; fi
+# Who really serves secrets right now (only meaningful inside a graphical session).
+if [[ -n "${WAYLAND_DISPLAY:-}" ]]; then
+  owner="$(busctl --user status org.freedesktop.secrets 2>/dev/null | sed -n 's/^Comm=//p')"
+  case "$owner" in
+    ksecretd) ok "org.freedesktop.secrets is served by ksecretd" ;;
+    "") ok "org.freedesktop.secrets not running yet (D-Bus starts ksecretd on first use)" ;;
+    *) warn "org.freedesktop.secrets is served by '$owner', not ksecretd: new secrets land there. Log out and back in; if it stays, see RECOVERY.md section 4" ;;
+  esac
+fi
 
 # 6a. Settings > Extras page + the OverlaySettings singleton the extras read (must come first)
 IIQ="$HOME/.config/quickshell/ii"
@@ -128,6 +181,18 @@ else
   for f in "$HOME"/.config/gtk-{3,4}.0/settings.ini; do [[ -f "$f" ]] && apply sed -i 's/^gtk-icon-theme-name=.*/gtk-icon-theme-name=Papirus-Dark/' "$f"; done
 fi
 
+# 6d. One cursor: KDE's theme (kded6 copies it to GTK and gsettings) = the one ii gives
+#     Hyprland in hyprland/execs.lua. custom/env.lua sets it for X11 apps; never edited here.
+hc="$(grep -oE 'hyprctl setcursor [^ "]+' "$H/execs.lua" 2>/dev/null | head -1 | awk '{print $3}')"
+kc="$(kreadconfig6 --file kcminputrc --group Mouse --key cursorTheme)"
+ec="$(grep -oE 'XCURSOR_THEME", "[^"]+' "$HOME/.config/hypr/custom/env.lua" 2>/dev/null | sed 's/.*"//')"
+if [[ -z "$hc" ]]; then warn "ii no longer sets the cursor in hyprland/execs.lua; check the cursor theme by hand"
+else
+  if [[ "$kc" == "$hc" ]]; then ok "KDE/GTK cursor = Hyprland cursor ($hc)"
+  else fix "KDE/GTK cursor ${kc:-breeze_cursors} -> $hc (same as Hyprland)"; apply kwriteconfig6 --notify --file kcminputrc --group Mouse --key cursorTheme "$hc"; fi
+  [[ -n "$ec" && "$ec" != "$hc" ]] && warn "custom/env.lua sets XCURSOR_THEME=$ec but ii's Hyprland cursor is now $hc; change env.lua"
+fi
+
 # 7. explicit install marks (ii's yay --asdeps demotes already-installed packages on every run)
 TS="$(cat "$HOME/rice-recovery/backups/LATEST" 2>/dev/null)"
 EX="$HOME/rice-recovery/backups/$TS/system/explicit.txt"
@@ -141,6 +206,14 @@ else warn "Phase 1 package list not found ($EX)"; fi
 # 8. things to look at by hand
 for f in hyprlock.conf.new hypridle.conf.new; do
   [[ -f "$HOME/.config/hypr/$f" ]] && warn "ii left ~/.config/hypr/$f (compare with ${f%.new}, then delete it)"
+done
+# hyprlock is the fallback lock (hypridle uses it when the ii shell is down): the
+# scripts its labels call must exist. ii's installer once left them out.
+for s in $(grep -oE '/hypr/hyprlock/[A-Za-z0-9_.-]+\.sh' "$HOME/.config/hypr/hyprlock.conf" 2>/dev/null | sort -u); do
+  src="$HOME/.cache/dots-hyprland/dots/.config$s"
+  if [[ -x "$HOME/.config$s" ]]; then ok "hyprlock script ~/.config$s"
+  elif [[ -f "$src" ]]; then fix "restore ~/.config$s from ii's cache"; apply install -Dm 755 "$src" "$HOME/.config$s"
+  else warn "hyprlock.conf calls ~/.config$s, which is missing (and not in ~/.cache/dots-hyprland)"; fi
 done
 raw="$(cd "$HOME" && Hyprland --verify-config -c "$HOME/.config/hypr/hyprland.lua" 2>&1 | sed 's/\x1b\[[0-9;]*m//g')"
 if ! grep -q 'Config parsing result' <<<"$raw"; then

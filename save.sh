@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
 # Snapshot the personal ii config into this repo and commit it (local only).
 #   save.sh ["commit message"]
-# Saves ~/.config/hypr/custom/, ii's config.json and overlay.json (Settings > Extras)
-# into saved/. Run it after changing settings you'd like to keep.
+# Saves ~/.config/hypr/custom/, hypridle.conf (personal idle steps), ii's config.json
+# and overlay.json (Settings > Extras) into saved/. Run it after changing settings
+# you'd like to keep.
 set -euo pipefail
 O="$HOME/.local/share/ii-overlay"
-mkdir -p "$O/saved/hypr-custom" "$O/saved/illogical-impulse"
+mkdir -p "$O/saved/hypr-custom" "$O/saved/hypr" "$O/saved/illogical-impulse"
 rsync -a --delete "$HOME/.config/hypr/custom/" "$O/saved/hypr-custom/"
+cp -f "$HOME/.config/hypr/hypridle.conf" "$O/saved/hypr/hypridle.conf"
 cp -f "$HOME/.config/illogical-impulse/config.json" "$O/saved/illogical-impulse/config.json"
 [[ -f "$HOME/.config/illogical-impulse/overlay.json" ]] && cp -f "$HOME/.config/illogical-impulse/overlay.json" "$O/saved/illogical-impulse/overlay.json"
 cd "$O"
