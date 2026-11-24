@@ -121,12 +121,26 @@ elif grep -qE "$PAM_RE" "$PAMF"; then
   apply sudo sh -c "cp -n '$PAMF' '$PAMF.bak-keyring' && sed -i -E 's/($PAM_RE.*)\$/# [rice-recovery] KWallet serves secrets: \\1/' '$PAMF'"
 else ok "PAM doesn't start gnome-keyring"; fi
 # Who really serves secrets right now (only meaningful inside a graphical session).
+# ksecretd claims the name only when it starts (at login, via pam_kwallet). While one
+# runs, a second one started by D-Bus just quits, so a free name stays free (and apps
+# asking for secrets hang 25 s) until the next login.
 if [[ -n "${WAYLAND_DISPLAY:-}" ]]; then
   owner="$(busctl --user status org.freedesktop.secrets 2>/dev/null | sed -n 's/^Comm=//p')"
+  relogin="log out and back in (ksecretd claims the name when it starts)"
   case "$owner" in
     ksecretd) ok "org.freedesktop.secrets is served by ksecretd" ;;
-    "") ok "org.freedesktop.secrets not running yet (D-Bus starts ksecretd on first use)" ;;
-    *) warn "org.freedesktop.secrets is served by '$owner', not ksecretd: new secrets land there. Log out and back in; if it stays, see RECOVERY.md section 4" ;;
+    gnome-keyring*)
+      # A quick re-login (under 10 s, logind's UserStopDelaySec) keeps the systemd user
+      # manager alive, and the gnome-keyring it runs. Masked, so once stopped it stays so.
+      if systemctl --user -q is-active gnome-keyring-daemon.service; then
+        fix "stop gnome-keyring left running from before it was masked"
+        apply systemctl --user stop gnome-keyring-daemon.service
+      fi
+      warn "org.freedesktop.secrets was served by gnome-keyring, not ksecretd: $relogin" ;;
+    "")
+      if pgrep -x ksecretd >/dev/null; then warn "nobody serves org.freedesktop.secrets (apps asking for secrets hang): $relogin"
+      else ok "org.freedesktop.secrets not running yet (D-Bus starts ksecretd on first use)"; fi ;;
+    *) warn "org.freedesktop.secrets is served by '$owner', not ksecretd: new secrets land there; see RECOVERY.md section 4" ;;
   esac
 fi
 
