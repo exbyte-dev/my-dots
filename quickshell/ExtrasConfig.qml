@@ -146,6 +146,92 @@ ContentPage {
     }
 
     ContentSection {
+        id: startupSection
+        icon: "rocket_launch"
+        title: Translation.tr("Startup apps")
+
+        // Copy-on-write: JsonAdapter only saves when the list is reassigned.
+        function setApp(i, changes) {
+            const apps = Array.from(OverlaySettings.options.autostart.apps);
+            apps[i] = Object.assign({}, apps[i], changes);
+            OverlaySettings.options.autostart.apps = apps;
+        }
+        function removeApp(i) {
+            const apps = Array.from(OverlaySettings.options.autostart.apps);
+            apps.splice(i, 1);
+            OverlaySettings.options.autostart.apps = apps;
+        }
+        function addApp() {
+            const apps = Array.from(OverlaySettings.options.autostart.apps);
+            apps.push({ name: "", command: "", workspace: 0, enable: true });
+            OverlaySettings.options.autostart.apps = apps;
+        }
+
+        StyledText {
+            Layout.leftMargin: 8
+            Layout.rightMargin: 8
+            Layout.fillWidth: true
+            wrapMode: Text.Wrap
+            color: Appearance.colors.colSubtext
+            text: Translation.tr("Launched at login. Workspace 0 = wherever you are; any other number opens it there in the background. Changes apply at your next login.")
+        }
+
+        Repeater {
+            model: OverlaySettings.options.autostart.apps
+
+            RowLayout {
+                id: appRow
+                required property var modelData
+                required property int index
+                Layout.fillWidth: true
+                Layout.leftMargin: 8
+                Layout.rightMargin: 8
+                spacing: 8
+
+                StyledSwitch {
+                    checked: appRow.modelData.enable
+                    onToggled: startupSection.setApp(appRow.index, { enable: checked })
+                }
+                MaterialTextField {
+                    Layout.preferredWidth: 130
+                    placeholderText: Translation.tr("Name")
+                    text: appRow.modelData.name
+                    onEditingFinished: if (text !== appRow.modelData.name) startupSection.setApp(appRow.index, { name: text })
+                }
+                MaterialTextField {
+                    Layout.fillWidth: true
+                    placeholderText: Translation.tr("Command")
+                    text: appRow.modelData.command
+                    onEditingFinished: if (text.trim() !== appRow.modelData.command) startupSection.setApp(appRow.index, { command: text.trim() })
+                }
+                MaterialSymbol {
+                    text: "workspaces"
+                    iconSize: 20
+                    color: Appearance.colors.colOnSecondaryContainer
+                }
+                StyledSpinBox {
+                    from: 0
+                    to: 10
+                    stepSize: 1
+                    value: appRow.modelData.workspace
+                    onValueChanged: if (value !== appRow.modelData.workspace) startupSection.setApp(appRow.index, { workspace: value })
+                }
+                IconToolbarButton {
+                    text: "delete"
+                    onClicked: startupSection.removeApp(appRow.index)
+                }
+            }
+        }
+
+        RippleButtonWithIcon {
+            Layout.leftMargin: 8
+            materialIcon: "add"
+            mainText: Translation.tr("Add app")
+            onClicked: startupSection.addApp()
+        }
+    }
+
+    ContentSection {
         icon: "lock"
         title: Translation.tr("Lock screen")
 

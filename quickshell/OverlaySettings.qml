@@ -60,6 +60,16 @@ Singleton {
             property JsonObject lock: JsonObject {
                 property bool faceUnlock: true
             }
+            // Apps launched at login by ~/.local/share/ii-overlay/autostart.sh
+            // (called from ~/.config/hypr/custom/execs.lua). workspace 0 = wherever you are.
+            property JsonObject autostart: JsonObject {
+                property list<var> apps: [
+                    { name: "Thunderbird", command: "thunderbird", workspace: 3, enable: true },
+                    { name: "Bitwarden", command: "bitwarden-desktop", workspace: 0, enable: false },
+                    { name: "Flameshot", command: "flameshot", workspace: 0, enable: false },
+                    { name: "Windscribe", command: "/opt/windscribe/Windscribe --autostart", workspace: 0, enable: false }
+                ]
+            }
         }
     }
 }

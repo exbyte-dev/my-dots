@@ -11,7 +11,7 @@
 #   - ii's gnome-keyring start line stays commented out (KWallet serves secrets)
 #   - Hyprland's Secret portal uses KWallet
 #   - the user D-Bus override that makes org.freedesktop.secrets start ksecretd
-#   - Settings > Extras page (visualizer, wallpaper rotation, meter, face unlock)
+#   - Settings > Extras page (visualizer, wallpaper rotation, meter, face unlock, startup apps)
 #   - the network meter in the bar
 #   - Howdy face unlock on ii's lock screen
 #   - who said the clock quote, shown on hover
