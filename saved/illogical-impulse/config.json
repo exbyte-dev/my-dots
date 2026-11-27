@@ -80,7 +80,7 @@
       "workspaceZoom": 1.07
     },
     "thumbnailPath": "",
-    "wallpaperPath": "/home/exbyte/Pictures/Wallpapers/0204.jpg",
+    "wallpaperPath": "/home/exbyte/Pictures/Wallpapers/Dark-Sky-03.png",
     "widgets": {
       "clock": {
         "cookie": {
@@ -114,7 +114,7 @@
         "placementStrategy": "leastBusy",
         "quote": {
           "enable": true,
-          "text": "There is great satisfaction in fighting for the sake of gaining power, but it's joyless to fight for the sake of maintaining it."
+          "text": "People who perish in other's battles are worms... If one can't live their life the way they want, they might as well die."
         },
         "showOnlyWhenLocked": false,
         "style": "digital",
@@ -233,7 +233,6 @@
       "com.microsoft.vscode",
       "kitty",
       "org.kde.konsole",
-      "windscribe",
       "zen"
     ],
     "pinnedOnStartup": false

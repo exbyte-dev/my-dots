@@ -23,3 +23,29 @@ hl.config({
 for _, name in ipairs({ "2.4g-dongle", "2.4g-dongle-1", "2.4g-dongle-2", "2.4g-dongle-3" }) do
     hl.device({ name = name, kb_layout = "us" })
 end
+
+-- [rice-recovery] Focused window: 2 px gradient border in the wallpaper's colours
+-- (primary -> tertiary from ii's generated colors.json). Each wallpaper change rewrites
+-- hyprland/colors.lua, Hyprland reloads its config, and this block reads the new colours.
+-- The gradient sweeps once around a window when it gains focus ("once"): it doesn't
+-- redraw constantly, so it costs no battery. For a constant spin: style = "loop".
+do
+    local f = io.open(HOME .. "/.local/state/quickshell/user/generated/colors.json", "r")
+    if f then
+        local json = f:read("*a")
+        f:close()
+        local function colour(name)
+            return json:match('"' .. name .. '"%s*:%s*"#(%x%x%x%x%x%x)"')
+        end
+        local a, b = colour("primary"), colour("tertiary")
+        if a and b then
+            hl.config({
+                general = {
+                    border_size = 2,
+                    col = { active_border = { colors = { "rgba(" .. a .. "ee)", "rgba(" .. b .. "ee)" }, angle = 45 } },
+                },
+            })
+        end
+    end
+end
+hl.animation({ leaf = "borderangle", enabled = true, speed = 8, bezier = "emphasizedDecel", style = "once" })

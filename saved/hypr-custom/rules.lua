@@ -17,3 +17,7 @@ hl.window_rule({
     border_size = 0,
     no_shadow = true,
 })
+
+-- [rice-recovery] Blur behind kitty (kitty.conf: background_opacity 0.85). ii turns blur
+-- off for every window (hyprland/rules.lua); this re-enables it for kitty only.
+hl.window_rule({ match = { class = "^(kitty|floating-term)$" }, no_blur = false })
