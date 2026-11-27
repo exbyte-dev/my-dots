@@ -17,6 +17,7 @@
 #   - ii's easyeffects start line stays off while easyeffects isn't installed
 #   - Settings > Extras page (visualizer, wallpaper rotation, meter, face unlock, startup apps)
 #   - the network meter in the bar
+#   - the redesigned bar (pill islands, clock centred, workspaces left, no window title)
 #   - Howdy face unlock on ii's lock screen
 #   - who said the clock quote, shown on hover
 #   - Papirus icons (kde-material-you-colors config, Qt and GTK)
@@ -160,6 +161,13 @@ if grep -qF '// [rice-recovery] network meter v2' "$BAR/BarContent.qml" 2>/dev/n
 else
   fix "install the network meter into the bar"
   if ! $CHECK; then "$O/apply-netspeed.sh" || warn "apply-netspeed.sh failed (BarContent.qml changed upstream?)"; shell_restart=true; fi
+fi
+
+# 6a2. redesigned bar: Bar.qml uses OverlayBarContent.qml (needs 6 and 6a: NetworkSpeed, OverlaySettings)
+if grep -qF '[rice-recovery] bar redesign v1' "$BAR/Bar.qml" 2>/dev/null && cmp -s "$O/quickshell/OverlayBarContent.qml" "$BAR/OverlayBarContent.qml"; then ok "redesigned bar"
+else
+  fix "install the redesigned bar"
+  $CHECK || "$O/apply-bar-layout.sh" || warn "apply-bar-layout.sh failed (ii's Bar.qml changed upstream?). The stock bar still works."
 fi
 
 # 6b. Howdy face unlock on ii's lock screen (patches ii's lock QML; Quickshell hot-reloads it)

@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# Redesigned ii bar: floating pill "islands", clock + date in the exact centre,
+# workspaces on the left, no window title. Idempotent: safe to run again, e.g. after
+# "./setup install" overwrote ~/.config/quickshell.
+#   apply-bar-layout.sh          install / update
+#   apply-bar-layout.sh --remove back to ii's stock bar
+# Copies quickshell/OverlayBarContent.qml next to ii's BarContent.qml and points
+# Bar.qml at it. ii's own BarContent.qml is not touched (apply-netspeed.sh still
+# patches it, so --remove gives the stock bar with the meter).
+# Needs NetworkSpeed.qml and OverlaySettings (apply-netspeed.sh, apply-settings.sh).
+set -uo pipefail
+SRC="$HOME/.local/share/ii-overlay/quickshell/OverlayBarContent.qml"
+BAR="${II_BAR_DIR:-$HOME/.config/quickshell/ii/modules/ii/bar}"
+BARQML="$BAR/Bar.qml"
+DEST="$BAR/OverlayBarContent.qml"
+STOCK="                    BarContent {"
+OURS="                    OverlayBarContent { // [rice-recovery] bar redesign v1"
+
+[[ -f "$BARQML" ]] || { echo "!! $BARQML not found (ii layout changed?)"; exit 1; }
+
+swap() { # swap FROM TO: replace the one line equal to FROM with TO in Bar.qml
+  python3 -I - "$BARQML" "$1" "$2" <<'PY'
+import sys
+path, old, new = sys.argv[1:4]
+lines = open(path).read().split("\n")
+if lines.count(new) == 1:
+    sys.exit(0)
+if lines.count(old) != 1:
+    sys.exit(f"!! Bar.qml: expected exactly one line {old.strip()!r}, found {lines.count(old)}. Not patching.")
+lines[lines.index(old)] = new
+open(path, "w").write("\n".join(lines))
+PY
+}
+
+if [[ "${1:-}" == "--remove" ]]; then
+  swap "$OURS" "$STOCK" || exit 1   # Bar.qml first, so it never names a missing file
+  rm -f "$DEST"
+  echo "Bar.qml: stock bar restored"
+  exit 0
+fi
+
+[[ -f "$BAR/NetworkSpeed.qml" ]] || { echo "!! $BAR/NetworkSpeed.qml missing: run apply-netspeed.sh first"; exit 1; }
+cp -f "$SRC" "$DEST"                # the file first, so Bar.qml never names a missing file
+swap "$STOCK" "$OURS" || exit 1
+echo "Bar.qml: redesigned bar in place"
