@@ -1,0 +1,40 @@
+// [rice-recovery] fastfetch v1
+// Keys and logo use terminal colours, so it follows the wallpaper palette like the prompt.
+// Source of truth: ~/.local/share/ii-overlay/terminal/fastfetch.jsonc
+// (installed to ~/.config/fastfetch/config.jsonc by apply-terminal-look.sh).
+{
+  "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
+  "logo": {
+    "source": "EndeavourOS_small",
+    "color": { "1": "magenta", "2": "blue", "3": "blue" },
+    "padding": { "top": 1, "left": 2, "right": 4 }
+  },
+  "display": {
+    "separator": "  ",
+    "color": { "keys": "blue", "title": "magenta", "separator": "bright_black" },
+    "key": { "width": 11 },
+    "bar": { "char": { "elapsed": "■", "total": "·" }, "width": 10 },
+    "percent": { "type": ["num", "bar"] }
+  },
+  "modules": [
+    "break",
+    { "type": "title", "format": "{user-name-colored}{at-symbol-colored}{host-name-colored}" },
+    { "type": "custom", "format": "{#bright_black}─────────────────────────────" },
+    { "type": "os", "key": "󰣇 os", "format": "{pretty-name}" },
+    { "type": "kernel", "key": "󰌽 kernel", "format": "{release}" },
+    { "type": "uptime", "key": "󰅐 uptime" },
+    { "type": "packages", "key": "󰏗 pkgs" },
+    { "type": "wm", "key": "󰕮 wm", "format": "{pretty-name}" },
+    { "type": "shell", "key": "󱆃 shell", "format": "{pretty-name}" },
+    { "type": "terminal", "key": "󰆍 term", "format": "{pretty-name}" },
+    { "type": "font", "key": "󰊄 font", "format": "{3}" },
+    { "type": "custom", "format": "{#bright_black}─────────────────────────────" },
+    { "type": "cpu", "key": "󰍛 cpu", "format": "{name}" },
+    { "type": "gpu", "key": "󰢮 gpu", "format": "{name}" },
+    { "type": "memory", "key": "󰘚 mem" },
+    { "type": "disk", "key": "󰋊 disk", "folders": "/", "format": "{size-percentage-bar} {size-used} / {size-total} ({size-percentage})" },
+    { "type": "battery", "key": "󰁹 batt" },
+    "break",
+    { "type": "colors", "symbol": "circle", "paddingLeft": 14 }
+  ]
+}

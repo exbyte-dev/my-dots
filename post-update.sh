@@ -7,6 +7,8 @@
 #
 # What it keeps in place:
 #   - kitty uses zsh (ii ships "shell fish")
+#   - Konsole uses zsh (ii ships its "Profile 1" with Command=/bin/fish)
+#   - terminal look: starship prompt, fastfetch layout, translucent kitty
 #   - Chrome, VS Code, Claude Desktop, Antigravity: --password-store=kwallet6
 #   - ii's gnome-keyring start line stays commented out (KWallet serves secrets)
 #   - Hyprland's Secret portal uses KWallet
@@ -50,6 +52,23 @@ if [[ ! -f "$K" ]]; then warn "$K missing"
 elif grep -qx 'shell zsh' "$K"; then ok "kitty uses zsh"
 elif grep -q '^shell ' "$K"; then fix "kitty: $(grep -m1 '^shell ' "$K") -> shell zsh"; apply sed -i 's/^shell .*/shell zsh/' "$K"
 else fix "kitty: add 'shell zsh'"; $CHECK || echo 'shell zsh' >> "$K"; fi
+
+# 1a. Konsole: zsh (kde-material-you-colors only rewrites the ColorScheme line, so this sticks)
+KP="$HOME/.local/share/konsole/Profile 1.profile"
+if [[ ! -f "$KP" ]]; then warn "$KP missing"
+elif grep -qx 'Command=/bin/zsh' "$KP"; then ok "Konsole uses zsh"
+elif grep -q '^Command=' "$KP"; then fix "Konsole: $(grep -m1 '^Command=' "$KP") -> Command=/bin/zsh"; apply sed -i 's|^Command=.*|Command=/bin/zsh|' "$KP"
+else fix "Konsole: add Command=/bin/zsh"; $CHECK || sed -i 's|^\[General\]$|[General]\nCommand=/bin/zsh|' "$KP"; fi
+
+# 1b. terminal look: starship prompt (ii ships its own starship.toml), fastfetch, kitty opacity
+if cmp -s "$O/terminal/starship.toml" "$HOME/.config/starship.toml" \
+   && cmp -s "$O/terminal/fastfetch.jsonc" "$HOME/.config/fastfetch/config.jsonc" \
+   && grep -qx 'background_opacity 0.85' "$K" 2>/dev/null; then ok "terminal look (starship, fastfetch, kitty opacity)"
+else
+  fix "install the terminal look (starship, fastfetch, kitty opacity)"
+  $CHECK || "$O/apply-terminal-look.sh" || warn "apply-terminal-look.sh failed"
+fi
+grep -q 'starship init zsh' "$HOME/.zshrc" 2>/dev/null || warn "~/.zshrc doesn't start starship (eval \"\$(starship init zsh)\"); see backups/20261127-terminal-look"
 
 # 2. password store for Chromium/Electron apps (read by their launchers in both sessions)
 for f in chrome-flags.conf code-flags.conf claude-desktop-flags.conf antigravity-ide-flags.conf; do

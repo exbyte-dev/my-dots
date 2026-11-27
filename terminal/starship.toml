@@ -1,0 +1,76 @@
+# [rice-recovery] starship prompt v1
+# Rounded "pill" segments like the bar. Only the 16 terminal colours are used, so the
+# prompt follows the wallpaper palette in both Konsole (MaterialYou scheme) and kitty.
+# Source of truth: ~/.local/share/ii-overlay/terminal/starship.toml
+# (installed by apply-terminal-look.sh; ii ships its own starship.toml and would overwrite it).
+"$schema" = "https://starship.rs/config-schema.json"
+
+add_newline = true
+
+format = """
+$username$hostname$directory$git_branch$git_status$git_state$python$cmd_duration
+$character"""
+
+[character]
+success_symbol = "[❯](bold blue)"
+error_symbol = "[❯](bold red)"
+vimcmd_symbol = "[❮](bold green)"
+
+# Only over SSH (or as root)
+[username]
+format = "[$user]($style)[@](bright-black)"
+style_user = "bold yellow"
+style_root = "bold red"
+
+[hostname]
+format = "[$hostname]($style) "
+style = "bold yellow"
+
+[directory]
+format = "[](blue)[󰉋 $path]($style)[$read_only]($read_only_style)[](blue) "
+style = "bg:blue fg:black bold"
+read_only = " 󰌾"
+read_only_style = "bg:blue fg:black"
+truncation_length = 3
+truncation_symbol = "…/"
+home_symbol = "~"
+
+# Branch opens the pill, status closes it (both only show inside a repo)
+[git_branch]
+format = "[](purple)[$symbol$branch]($style)"
+symbol = "󰘬 "
+style = "bg:purple fg:black bold"
+
+[git_status]
+format = "[( $all_status$ahead_behind)]($style)[](purple) "
+style = "bg:purple fg:black"
+ahead = "⇡$count"
+behind = "⇣$count"
+diverged = "⇕⇡$ahead_count⇣$behind_count"
+staged = "+$count"
+modified = "!$count"
+untracked = "?$count"
+deleted = "✘$count"
+renamed = "»$count"
+stashed = "≡"
+conflicted = "=$count"
+
+[git_state]
+format = "[$state( $progress_current/$progress_total)]($style) "
+style = "bold yellow"
+
+# Only while a virtualenv is active (e.g. after `venv`)
+[python]
+format = "[](green)[󰌠 $virtualenv]($style)[](green) "
+style = "bg:green fg:black"
+detect_extensions = []
+detect_files = []
+detect_folders = []
+
+[cmd_duration]
+min_time = 2000
+format = "[󱦟 $duration]($style)"
+style = "bright-black"
+
+[package]
+disabled = true
