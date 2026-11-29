@@ -19,6 +19,10 @@
 #   - ii's easyeffects start line stays off while easyeffects isn't installed
 #   - Settings > Extras page (visualizer, wallpaper rotation, meter, face unlock, startup apps)
 #   - the network meter in the bar
+#   - the Glo router pill in the bar (data balance, network mode buttons)
+#   - Nearby music, synced lyrics, the bar's media pill with "heard today", the songrec 0.8 fix
+#   - desktop cards (now playing + lyrics, GitHub) and the battery extras (Battery care toggle,
+#     mouse/keyboard batteries in the battery popup)
 #   - the redesigned bar (pill islands, clock centred, workspaces left, no window title)
 #   - Howdy face unlock on ii's lock screen
 #   - who said the clock quote, shown on hover
@@ -181,6 +185,51 @@ else
   fix "install the network meter into the bar"
   if ! $CHECK; then "$O/apply-netspeed.sh" || warn "apply-netspeed.sh failed (BarContent.qml changed upstream?)"; shell_restart=true; fi
 fi
+
+# 6a1. Glo router pill (needs 6a: OverlaySettings). The bar loads it by file name, so order vs 6a2 doesn't matter.
+if cmp -s "$O/quickshell/GloRouter.qml" "$IIQ/services/GloRouter.qml" \
+   && cmp -s "$O/quickshell/GloRouterPill.qml" "$BAR/GloRouterPill.qml"; then ok "Glo router pill in the bar"
+else
+  fix "install the Glo router pill into the bar"
+  $CHECK || "$O/apply-glo.sh" || warn "apply-glo.sh failed (ii's services/ or bar/ moved upstream?)"
+fi
+
+# 6a3. Nearby music + lyrics + media pill (needs 6a). Must come before 6a2: the bar uses OverlayMedia.qml.
+TOGGLES="$IIQ/modules/ii/sidebarRight/quickToggles"
+same() { cmp -s "$O/quickshell/$1" "$2"; }
+if same NearbyMusic.qml "$IIQ/services/NearbyMusic.qml" && same Lyrics.qml "$IIQ/services/Lyrics.qml" \
+   && same OverlayMedia.qml "$BAR/OverlayMedia.qml" && same NearbyMusicToggle.qml "$IIQ/modules/common/models/quickToggles/NearbyMusicToggle.qml" \
+   && same AndroidNearbyMusicToggle.qml "$TOGGLES/androidStyle/AndroidNearbyMusicToggle.qml" \
+   && grep -qF 'roleValue: "nearbyMusic"; AndroidNearbyMusicToggle { // [rice-recovery] toggle' "$TOGGLES/androidStyle/AndroidToggleDelegateChooser.qml" 2>/dev/null \
+   && grep -qF '# [rice-recovery] songrec 0.8 prints compact JSON' "$IIQ/scripts/musicRecognition/recognize-music.sh" 2>/dev/null; then ok "Nearby music, lyrics, media pill"
+else
+  fix "install Nearby music, lyrics and the media pill"
+  $CHECK || "$O/apply-music.sh" || warn "apply-music.sh failed (ii's quick toggles or recognize-music.sh changed upstream?)"
+fi
+
+# 6a4. desktop cards (needs 6a3)
+desktop_ok=true
+for f in "$O"/quickshell/overlayDesktop/*.qml; do cmp -s "$f" "$IIQ/modules/ii/overlayDesktop/$(basename "$f")" || desktop_ok=false; done
+if $desktop_ok && same DevStats.qml "$IIQ/services/DevStats.qml" \
+   && grep -qF '[rice-recovery] desktop cards' "$IIQ/modules/ii/background/Background.qml" 2>/dev/null \
+   && ! grep -qF '[rice-recovery] desktop cards' "$IIQ/panelFamilies/IllogicalImpulseFamily.qml" 2>/dev/null; then ok "desktop cards"
+else
+  fix "install the desktop cards"
+  $CHECK || "$O/apply-desktop.sh" || warn "apply-desktop.sh failed (ii's Background.qml changed upstream?)"
+fi
+
+# 6a5. battery extras: Battery care toggle + peripheral batteries in the battery popup
+if same BatteryCare.qml "$IIQ/services/BatteryCare.qml" && same PeripheralBatteries.qml "$BAR/PeripheralBatteries.qml" \
+   && same BatteryCareToggle.qml "$IIQ/modules/common/models/quickToggles/BatteryCareToggle.qml" \
+   && same AndroidBatteryCareToggle.qml "$TOGGLES/androidStyle/AndroidBatteryCareToggle.qml" \
+   && grep -qF '[rice-recovery] mouse/keyboard batteries' "$BAR/BatteryPopup.qml" 2>/dev/null \
+   && grep -qF 'roleValue: "batteryCare"; AndroidBatteryCareToggle { // [rice-recovery] toggle' "$TOGGLES/androidStyle/AndroidToggleDelegateChooser.qml" 2>/dev/null; then ok "battery extras"
+else
+  fix "install the battery extras"
+  $CHECK || "$O/apply-battery.sh" || warn "apply-battery.sh failed (ii's BatteryPopup.qml or quick toggles changed upstream?)"
+fi
+if "$O/apply-battery-care.sh" --check; then ok "Battery care can change the charge limit (udev rule in place)"
+else ok "Battery care not set up yet (optional, once: $O/apply-battery-care.sh)"; fi
 
 # 6a2. redesigned bar: Bar.qml uses OverlayBarContent.qml (needs 6 and 6a: NetworkSpeed, OverlaySettings)
 if grep -qF '[rice-recovery] bar redesign v1' "$BAR/Bar.qml" 2>/dev/null && cmp -s "$O/quickshell/OverlayBarContent.qml" "$BAR/OverlayBarContent.qml"; then ok "redesigned bar"

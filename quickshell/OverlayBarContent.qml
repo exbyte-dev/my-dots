@@ -165,11 +165,13 @@ Item { // Bar content region
             }
 
             Island { // Media: only while something is loaded in a player
-                visible: root.useShortenedForm < 2 && (MprisController.activePlayer?.trackTitle?.length ?? 0) > 0
+                // also shown for the song heard nearby (Nearby music, apply-music.sh)
+                visible: root.useShortenedForm < 2 && ((MprisController.activePlayer?.trackTitle?.length ?? 0) > 0
+                    || (NearbyMusic.active && NearbyMusic.hasTrack))
                 Layout.maximumWidth: 320
                 padding: 6
 
-                Media {
+                OverlayMedia { // [rice-recovery] ii's Media + nearby songs, lyrics, heard today
                     Layout.fillWidth: true
                 }
             }
@@ -240,6 +242,18 @@ Item { // Bar content region
                 NetworkSpeed {
                     id: netSpeed
                     visible: root.useShortenedForm < 2 && OverlaySettings.options.networkMeter.enable
+                }
+            }
+
+            Island { // [rice-recovery] Glo router: data balance + network mode (Settings > Extras > Bar)
+                visible: gloPill.item?.shown ?? false
+                padding: 8
+
+                Loader { // by file name, so the bar still loads if apply-glo.sh hasn't run
+                    id: gloPill
+                    Layout.alignment: Qt.AlignVCenter
+                    active: root.useShortenedForm < 2 && (OverlaySettings.options.gloRouter?.enable ?? false)
+                    source: "GloRouterPill.qml"
                 }
             }
 
