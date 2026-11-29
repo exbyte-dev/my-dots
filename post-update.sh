@@ -231,6 +231,15 @@ fi
 if "$O/apply-battery-care.sh" --check; then ok "Battery care can change the charge limit (udev rule in place)"
 else ok "Battery care not set up yet (optional, once: $O/apply-battery-care.sh)"; fi
 
+# 6a6. speaker/mic sliders in the sidebar: device switcher + per-app volumes (patches QuickSliders.qml)
+SR="$IIQ/modules/ii/sidebarRight"
+if same OverlayAudioSlider.qml "$SR/OverlayAudioSlider.qml" \
+   && [[ "$(grep -cF '[rice-recovery] devices + app volumes' "$SR/QuickSliders.qml" 2>/dev/null)" == 2 ]]; then ok "audio devices + app volumes in the sidebar sliders"
+else
+  fix "add audio devices + app volumes to the sidebar sliders"
+  $CHECK || "$O/apply-audio.sh" || warn "apply-audio.sh failed (ii's QuickSliders.qml changed upstream?). The plain sliders still work."
+fi
+
 # 6a2. redesigned bar: Bar.qml uses OverlayBarContent.qml (needs 6 and 6a: NetworkSpeed, OverlaySettings)
 if grep -qF '[rice-recovery] bar redesign v1' "$BAR/Bar.qml" 2>/dev/null && cmp -s "$O/quickshell/OverlayBarContent.qml" "$BAR/OverlayBarContent.qml"; then ok "redesigned bar"
 else
