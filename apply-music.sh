@@ -7,7 +7,7 @@
 # and adds a synced-lyrics strip to ii's media card (OverlayCardLyrics.qml; patches PlayerControl.qml
 # and MediaControls.qml, which "./setup install" overwrites, so post-update.sh re-runs this).
 # Needs OverlaySettings (apply-settings.sh). The bar uses OverlayMedia.qml (apply-bar-layout.sh).
-# Scripts stay in the overlay: music/recognize-once.sh (songrec), music/lyrics.py (lrclib.net).
+# Scripts stay in the overlay: music/nearby-listen.py (mic buffer + songrec), music/lyrics.py (lrclib.net).
 set -uo pipefail
 O="$HOME/.local/share/ii-overlay"
 II="${II_DIR:-$HOME/.config/quickshell/ii}"
@@ -86,7 +86,7 @@ grep -q 'property JsonObject nearby' "$II/modules/common/Config.qml" 2>/dev/null
 grep -q 'Nearby music' "$II/modules/settings/ServicesConfig.qml" 2>/dev/null && restore modules/settings/ServicesConfig.qml && echo "ServicesConfig.qml: restored ii's version"
 rm -f "$II/scripts/musicRecognition/recognize-once.sh"
 
-chmod +x "$O/music/recognize-once.sh" "$O/music/lyrics.py"
+chmod +x "$O/music/nearby-listen.py" "$O/music/lyrics.py"
 # services first, so nothing ever names a missing type
 install -Dm644 "$O/quickshell/NearbyMusic.qml" "$II/services/NearbyMusic.qml"
 install -Dm644 "$O/quickshell/Lyrics.qml" "$II/services/Lyrics.qml"

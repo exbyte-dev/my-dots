@@ -269,9 +269,9 @@ ContentPage {
             icon: "av_timer"
             text: Translation.tr("Rest between checks (s)")
             value: OverlaySettings.options.nearbyMusic.pauseInterval
-            from: 0
+            from: 3
             to: 300
-            stepSize: 5
+            stepSize: 1
             onValueChanged: OverlaySettings.options.nearbyMusic.pauseInterval = value
         }
         ConfigSpinBox {

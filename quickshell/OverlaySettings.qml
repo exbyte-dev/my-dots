@@ -62,9 +62,9 @@ Singleton {
             property JsonObject nearbyMusic: JsonObject {
                 property bool enable: false
                 property string source: "input" // "input" (mic) | "monitor" (system sound)
-                property int listenWindow: 25 // max seconds of listening per check
-                property int pauseInterval: 10 // seconds the mic rests between checks
-                property int idlePauseInterval: 30 // rest once nothing's been recognized for a while
+                property int pauseInterval: 5 // seconds between checks (each is one Shazam request; min 3)
+                property int idlePauseInterval: 30 // between checks once nothing's been recognized for a while
+                                                   // (a sound starting still checks right away)
                 property int clearAfterMisses: 2 // failed checks in a row before the song is cleared
                 property int onBattery: 1 // 0: keep going, 1: pause below batteryThreshold, 2: pause whenever on battery
                 property int batteryThreshold: 30
