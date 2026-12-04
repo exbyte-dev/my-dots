@@ -9,6 +9,7 @@
 #   - kitty uses zsh (ii ships "shell fish")
 #   - Konsole uses zsh (ii ships its "Profile 1" with Command=/bin/fish)
 #   - terminal look: starship prompt, fastfetch layout, translucent kitty
+#   - launcher look: a roomier fuzzel with icons, colored from the wallpaper
 #   - Chrome, VS Code, Claude Desktop, Antigravity: --password-store=kwallet6
 #   - ii's gnome-keyring start line stays commented out (KWallet serves secrets)
 #   - Hyprland's Secret portal uses KWallet
@@ -73,6 +74,14 @@ else
   $CHECK || "$O/apply-terminal-look.sh" || warn "apply-terminal-look.sh failed"
 fi
 grep -q 'starship init zsh' "$HOME/.zshrc" 2>/dev/null || warn "~/.zshrc doesn't start starship (eval \"\$(starship init zsh)\"); see backups/20261127-terminal-look"
+
+# 1c. launcher look: fuzzel (ii ships its own fuzzel.ini and matugen fuzzel template)
+if cmp -s "$O/launcher/fuzzel.ini" "$HOME/.config/fuzzel/fuzzel.ini" \
+   && cmp -s "$O/launcher/fuzzel_theme.ini" "$HOME/.config/matugen/templates/fuzzel/fuzzel_theme.ini"; then ok "launcher look (fuzzel)"
+else
+  fix "install the launcher look (fuzzel)"
+  $CHECK || "$O/apply-launcher-look.sh" || warn "apply-launcher-look.sh failed"
+fi
 
 # 2. password store for Chromium/Electron apps (read by their launchers in both sessions)
 for f in chrome-flags.conf code-flags.conf claude-desktop-flags.conf antigravity-ide-flags.conf; do
