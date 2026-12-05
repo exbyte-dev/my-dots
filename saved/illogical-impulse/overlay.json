@@ -15,8 +15,41 @@
             }
         ]
     },
+    "batteryCare": {
+        "end": 80,
+        "start": 75
+    },
+    "desktopCards": {
+        "dev": true,
+        "devRefreshMinutes": 15,
+        "devX": -1,
+        "devY": -1,
+        "nowPlaying": true,
+        "nowPlayingX": 0.010186767578125,
+        "nowPlayingY": 0.08737630208333329
+    },
+    "gloRouter": {
+        "balanceIntervalMinutes": 30,
+        "balanceLabel": "Data Balance",
+        "enable": true,
+        "statusIntervalSeconds": 60
+    },
     "lock": {
         "faceUnlock": true
+    },
+    "lyrics": {
+        "enable": true,
+        "inBar": false,
+        "nearbyOffsetSeconds": 0
+    },
+    "nearbyMusic": {
+        "batteryThreshold": 30,
+        "clearAfterMisses": 2,
+        "enable": false,
+        "idlePauseInterval": 30,
+        "onBattery": 1,
+        "pauseInterval": 5,
+        "source": "input"
     },
     "networkMeter": {
         "enable": true

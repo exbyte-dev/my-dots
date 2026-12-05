@@ -80,7 +80,7 @@
       "workspaceZoom": 1.07
     },
     "thumbnailPath": "",
-    "wallpaperPath": "/home/exbyte/Pictures/Wallpapers/Dark-Sky-03.png",
+    "wallpaperPath": "/home/exbyte/Pictures/Wallpapers/qvidibf92gx81.png",
     "widgets": {
       "clock": {
         "cookie": {
@@ -114,12 +114,12 @@
         "placementStrategy": "leastBusy",
         "quote": {
           "enable": true,
-          "text": "People who perish in other's battles are worms... If one can't live their life the way they want, they might as well die."
+          "text": ""
         },
         "showOnlyWhenLocked": false,
         "style": "digital",
         "styleLocked": "cookie",
-        "x": 126,
+        "x": 816,
         "y": 257.5
       },
       "weather": {
@@ -232,8 +232,8 @@
       "org.kde.dolphin",
       "com.microsoft.vscode",
       "kitty",
-      "org.kde.konsole",
-      "zen"
+      "zen",
+      "org.kde.konsole"
     ],
     "pinnedOnStartup": false
   },
@@ -298,7 +298,7 @@
   },
   "musicRecognition": {
     "interval": 4,
-    "timeout": 16
+    "timeout": 15
   },
   "networking": {
     "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/123.0.0.0 Safari/537.36"
@@ -419,9 +419,9 @@
     },
     "keepRightSidebarLoaded": true,
     "quickSliders": {
-      "enable": false,
-      "showBrightness": true,
-      "showMic": false,
+      "enable": true,
+      "showBrightness": false,
+      "showMic": true,
       "showVolume": true
     },
     "quickToggles": {
@@ -459,6 +459,22 @@
           {
             "size": 1,
             "type": "notifications"
+          },
+          {
+            "size": 1,
+            "type": "batteryCare"
+          },
+          {
+            "size": 2,
+            "type": "musicRecognition"
+          },
+          {
+            "size": 2,
+            "type": "nearbyMusic"
+          },
+          {
+            "size": 1,
+            "type": "colorPicker"
           }
         ]
       },

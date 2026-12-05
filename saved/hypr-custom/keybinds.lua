@@ -12,3 +12,6 @@ hl.bind("Print", hl.dsp.exec_cmd("flameshot gui"), { description = "Utilities: S
 
 -- [rice-recovery] Floating terminal like the reference screenshot (rules in custom/rules.lua).
 hl.bind("SUPER + SHIFT + Return", hl.dsp.exec_cmd("kitty --class floating-term -o font_size=9 zsh -c 'fastfetch --config neofetch; exec zsh'"), { description = "App: Floating terminal" })
+
+-- [rice-recovery] App drawer (ii-overlay/apply-app-drawer.sh); fuzzel when the shell isn't running. Press again to close.
+hl.bind("SUPER + Space", hl.dsp.exec_cmd("qs -c $qsConfig ipc call appDrawer toggle || pkill -x fuzzel || fuzzel"), { description = "Shell: App drawer" })

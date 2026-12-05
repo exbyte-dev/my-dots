@@ -9,7 +9,8 @@ O="$HOME/.local/share/ii-overlay"
 mkdir -p "$O/saved/hypr-custom" "$O/saved/hypr" "$O/saved/illogical-impulse"
 rsync -a --delete "$HOME/.config/hypr/custom/" "$O/saved/hypr-custom/"
 cp -f "$HOME/.config/hypr/hypridle.conf" "$O/saved/hypr/hypridle.conf"
-cp -f "$HOME/.config/illogical-impulse/config.json" "$O/saved/illogical-impulse/config.json"
+# The clock quote is runtime state (quote.sh rewrites it on every wallpaper change); keep it out
+jq '.background.widgets.clock.quote.text = ""' "$HOME/.config/illogical-impulse/config.json" > "$O/saved/illogical-impulse/config.json"
 [[ -f "$HOME/.config/illogical-impulse/overlay.json" ]] && cp -f "$HOME/.config/illogical-impulse/overlay.json" "$O/saved/illogical-impulse/overlay.json"
 cd "$O"
 git add -A
