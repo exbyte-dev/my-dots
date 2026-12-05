@@ -25,6 +25,7 @@
 #   - desktop cards (now playing + lyrics, GitHub) and the battery extras (Battery care toggle,
 #     mouse/keyboard batteries in the battery popup)
 #   - the redesigned bar (pill islands, clock centred, workspaces left, no window title)
+#   - the app drawer on Super+Space (search, category chips, frequently used, icon grid)
 #   - Howdy face unlock on ii's lock screen
 #   - who said the clock quote, shown on hover
 #   - Papirus icons (kde-material-you-colors config, Qt and GTK)
@@ -247,6 +248,14 @@ if same OverlayAudioSlider.qml "$SR/OverlayAudioSlider.qml" \
 else
   fix "add audio devices + app volumes to the sidebar sliders"
   $CHECK || "$O/apply-audio.sh" || warn "apply-audio.sh failed (ii's QuickSliders.qml changed upstream?). The plain sliders still work."
+fi
+
+# 6a7. app drawer (patches IllogicalImpulseFamily.qml; its Super+Space bind lives in hypr/custom, which ii leaves alone)
+if grep -qF '[rice-recovery] app drawer' "$IIQ/panelFamilies/IllogicalImpulseFamily.qml" 2>/dev/null \
+   && diff -rq "$O/quickshell/overlayAppDrawer" "$IIQ/modules/ii/overlayAppDrawer" >/dev/null 2>&1; then ok "app drawer"
+else
+  fix "install the app drawer"
+  $CHECK || "$O/apply-app-drawer.sh" || warn "apply-app-drawer.sh failed (ii's IllogicalImpulseFamily.qml changed upstream?). Super+Space falls back to fuzzel."
 fi
 
 # 6a2. redesigned bar: Bar.qml uses OverlayBarContent.qml (needs 6 and 6a: NetworkSpeed, OverlaySettings)
