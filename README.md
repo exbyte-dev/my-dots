@@ -12,7 +12,8 @@ overwrites things.
 | --- | --- |
 | **App drawer** on Super+Space: search (names, descriptions, keywords), category chips with counts, "Frequently used", icon grid, keyboard navigation | `apply/app-drawer.sh` |
 | **Redesigned bar**: floating pill islands, clock centred, workspaces + system load on the left, no window title, a **Claude Code menu** (new session, resume recent sessions, open in a recent project) in place of the Gemini button | `apply/bar-layout.sh` |
-| **Network meter** in the bar | `apply/netspeed.sh` |
+| **Network meter** in the bar, and a RAM + CPU meter (no swap) | `apply/netspeed.sh`, `apply/bar-layout.sh` |
+| **Mic / camera in use** indicator in the bar (hover: which apps) | `apply/bar-layout.sh` |
 | **Nearby music** (continuous song recognition), **synced lyrics**, media pill with "heard today" | `apply/music.sh` |
 | **Desktop cards**: now playing + lyrics, GitHub dev stats | `apply/desktop.sh` |
 | **Battery care** toggle (stop charging at 80%) and mouse/keyboard batteries in the battery popup | `apply/battery.sh`, `apply/battery-care.sh` |

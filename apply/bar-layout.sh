@@ -17,6 +17,8 @@ BARQML="$BAR/Bar.qml"
 DEST="$BAR/OverlayBarContent.qml"
 CLAUDE_SRC="$HOME/.local/share/ii-overlay/quickshell/ClaudeCodeButton.qml"
 CLAUDE_DEST="$BAR/ClaudeCodeButton.qml"
+PRIVACY_SRC="$HOME/.local/share/ii-overlay/quickshell/PrivacyIndicator.qml"   # mic / camera in use
+PRIVACY_DEST="$BAR/PrivacyIndicator.qml"
 STOCK="                    BarContent {"
 OURS="                    OverlayBarContent { // [rice-recovery] bar redesign v1"
 
@@ -38,7 +40,7 @@ PY
 
 if [[ "${1:-}" == "--remove" ]]; then
   swap "$OURS" "$STOCK" || exit 1   # Bar.qml first, so it never names a missing file
-  rm -f "$DEST" "$CLAUDE_DEST"
+  rm -f "$DEST" "$CLAUDE_DEST" "$PRIVACY_DEST"
   echo "Bar.qml: stock bar restored"
   exit 0
 fi
@@ -46,6 +48,7 @@ fi
 [[ -f "$BAR/NetworkSpeed.qml" ]] || { echo "!! $BAR/NetworkSpeed.qml missing: run apply/netspeed.sh first"; exit 1; }
 [[ -f "$BAR/OverlayMedia.qml" && -f "$BAR/../../../services/NearbyMusic.qml" ]] || { echo "!! OverlayMedia.qml / NearbyMusic.qml missing: run apply/music.sh first"; exit 1; }
 cp -f "$CLAUDE_SRC" "$CLAUDE_DEST"  # the files first, so nothing ever names a missing file
+cp -f "$PRIVACY_SRC" "$PRIVACY_DEST"
 cp -f "$SRC" "$DEST"
 swap "$STOCK" "$OURS" || exit 1
 command -v claude >/dev/null 2>&1 || echo "note: claude (Claude Code) isn't installed; its menu opens but sessions won't start"

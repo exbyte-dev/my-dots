@@ -1,7 +1,7 @@
 // [rice-recovery] bar redesign v1
 // Floating "islands" (same height, fully rounded, one colour), clock + date in the
 // exact centre of the bar, no window title.
-//   [claude][workspaces][load | net][media]     [clock • date]     [glo][utils | battery][tray][status]
+//   [claude][workspaces][load | net][media]     [clock • date]     [glo][utils | battery][tray][mic/cam][status]
 // The Claude button (ClaudeCodeButton.qml) replaces ii's Gemini sidebar button; clicking empty space
 // on the left opens its menu too. ii's left sidebar still opens with its keybind.
 // Source of truth: ~/.local/share/ii-overlay/quickshell/OverlayBarContent.qml
@@ -169,8 +169,16 @@ Item { // Bar content region
             Island { // System load + network meter
                 padding: 8
 
-                Resources {
-                    alwaysShowAllResources: root.useShortenedForm === 2
+                // [rice-recovery] RAM and CPU only (ii's Resources adds swap whenever nothing is playing)
+                Resource {
+                    iconName: "memory"
+                    percentage: ResourceUsage.memoryUsedPercentage
+                    warningThreshold: Config.options.bar.resources.memoryWarningThreshold
+                }
+                Resource {
+                    iconName: "planner_review"
+                    percentage: ResourceUsage.cpuUsage
+                    warningThreshold: Config.options.bar.resources.cpuWarningThreshold
                 }
 
                 Divider {
@@ -292,6 +300,17 @@ Item { // Bar content region
                     showSeparator: false
                     invertSide: Config?.options.bar.bottom
                     Layout.fillHeight: true // tray icons size themselves to this height
+                }
+            }
+
+            Island { // [rice-recovery] mic / camera in use (PrivacyIndicator.qml); hover = which apps
+                visible: privacyIndicator.shown
+                padding: 10
+                color: Appearance.colors.colPrimary
+                border.color: Appearance.colors.colPrimary
+
+                PrivacyIndicator {
+                    id: privacyIndicator
                 }
             }
 
