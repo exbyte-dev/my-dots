@@ -1,7 +1,9 @@
 // [rice-recovery] bar redesign v1
 // Floating "islands" (same height, fully rounded, one colour), clock + date in the
 // exact centre of the bar, no window title.
-//   [✦][workspaces][media]          [clock • date]          [load | net][utils | battery][tray][status]
+//   [claude][workspaces][load | net][media]     [clock • date]     [glo][utils | battery][tray][status]
+// The Claude button (ClaudeCodeButton.qml) replaces ii's Gemini sidebar button; clicking empty space
+// on the left opens its menu too. ii's left sidebar still opens with its keybind.
 // Source of truth: ~/.local/share/ii-overlay/quickshell/OverlayBarContent.qml
 // (installed by ~/.local/share/ii-overlay/apply/bar-layout.sh, which points Bar.qml at it;
 // ii's own BarContent.qml is left alone).
@@ -102,7 +104,7 @@ Item { // Bar content region
         }
     }
 
-    // ── Left: launcher, workspaces, media | scroll = brightness, click = left sidebar ──
+    // ── Left: Claude, workspaces, load, media | scroll = brightness, click = Claude menu ──
     FocusedScrollMouseArea {
         id: barLeftSideMouseArea
         anchors {
@@ -120,7 +122,7 @@ Item { // Bar content region
         onMovedAway: GlobalStates.osdBrightnessOpen = false
         onPressed: event => {
             if (event.button === Qt.LeftButton)
-                GlobalStates.sidebarLeftOpen = !GlobalStates.sidebarLeftOpen;
+                claudeButton.toggleMenu();
         }
 
         ScrollHint {
@@ -139,15 +141,15 @@ Item { // Bar content region
                 leftMargin: root.edgeMargin
                 verticalCenter: parent.verticalCenter
             }
+            width: Math.min(implicitWidth, parent.width - root.edgeMargin)
             spacing: root.islandGap
 
-            Island { // Launcher / left sidebar
-                visible: leftSidebarButton.visible
+            Island { // [rice-recovery] Claude Code menu (ClaudeCodeButton.qml), in place of ii's Gemini sidebar button
                 implicitWidth: root.islandHeight
                 padding: 0
 
-                LeftSidebarButton {
-                    id: leftSidebarButton
+                ClaudeCodeButton {
+                    id: claudeButton
                     Layout.alignment: Qt.AlignCenter
                     colBackground: barLeftSideMouseArea.hovered ? root.islandHover : "transparent"
                     colBackgroundHover: root.islandHover
@@ -164,10 +166,31 @@ Item { // Bar content region
                 }
             }
 
+            Island { // System load + network meter
+                padding: 8
+
+                Resources {
+                    alwaysShowAllResources: root.useShortenedForm === 2
+                }
+
+                Divider {
+                    visible: netSpeed.visible
+                }
+
+                // [rice-recovery] network meter (Settings > Extras > Bar)
+                NetworkSpeed {
+                    id: netSpeed
+                    visible: root.useShortenedForm < 2 && OverlaySettings.options.networkMeter.enable
+                }
+            }
+
             Island { // Media: only while something is loaded in a player
                 // also shown for the song heard nearby (Nearby music, apply/music.sh)
                 visible: root.useShortenedForm < 2 && ((MprisController.activePlayer?.trackTitle?.length ?? 0) > 0
                     || (NearbyMusic.active && NearbyMusic.hasTrack))
+                // last on the left: shrinks (title elides) rather than run into the clock
+                Layout.fillWidth: true
+                Layout.minimumWidth: root.islandHeight * 2
                 Layout.maximumWidth: 320
                 padding: 6
 
@@ -178,7 +201,7 @@ Item { // Bar content region
         }
     }
 
-    // ── Right: load, utils, tray, status | scroll = volume, click = right sidebar ──
+    // ── Right: glo, utils, tray, status | scroll = volume, click = right sidebar ──
     FocusedScrollMouseArea {
         id: barRightSideMouseArea
         anchors {
@@ -224,24 +247,6 @@ Item { // Bar content region
                 visible: active
                 sourceComponent: Island {
                     WeatherBar {}
-                }
-            }
-
-            Island { // System load + network meter
-                padding: 8
-
-                Resources {
-                    alwaysShowAllResources: root.useShortenedForm === 2
-                }
-
-                Divider {
-                    visible: netSpeed.visible
-                }
-
-                // [rice-recovery] network meter (Settings > Extras > Bar)
-                NetworkSpeed {
-                    id: netSpeed
-                    visible: root.useShortenedForm < 2 && OverlaySettings.options.networkMeter.enable
                 }
             }
 

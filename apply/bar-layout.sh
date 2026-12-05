@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 # Redesigned ii bar: floating pill "islands", clock + date in the exact centre,
-# workspaces on the left, no window title. Idempotent: safe to run again, e.g. after
-# "./setup install" overwrote ~/.config/quickshell.
+# workspaces, system load and media on the left, no window title. The top-left button is a
+# Claude Code menu (ClaudeCodeButton.qml) instead of ii's Gemini sidebar button.
+# Idempotent: safe to run again, e.g. after "./setup install" overwrote ~/.config/quickshell.
 #   apply/bar-layout.sh          install / update
 #   apply/bar-layout.sh --remove back to ii's stock bar
-# Copies quickshell/OverlayBarContent.qml next to ii's BarContent.qml and points
-# Bar.qml at it. ii's own BarContent.qml is not touched (apply/netspeed.sh still
+# Copies quickshell/OverlayBarContent.qml and ClaudeCodeButton.qml next to ii's BarContent.qml
+# and points Bar.qml at the first. ii's own BarContent.qml is not touched (apply/netspeed.sh still
 # patches it, so --remove gives the stock bar with the meter).
 # Needs NetworkSpeed.qml, OverlaySettings and OverlayMedia/NearbyMusic (apply/netspeed.sh,
 # apply/settings.sh, apply/music.sh).
@@ -14,6 +15,8 @@ SRC="$HOME/.local/share/ii-overlay/quickshell/OverlayBarContent.qml"
 BAR="${II_BAR_DIR:-$HOME/.config/quickshell/ii/modules/ii/bar}"
 BARQML="$BAR/Bar.qml"
 DEST="$BAR/OverlayBarContent.qml"
+CLAUDE_SRC="$HOME/.local/share/ii-overlay/quickshell/ClaudeCodeButton.qml"
+CLAUDE_DEST="$BAR/ClaudeCodeButton.qml"
 STOCK="                    BarContent {"
 OURS="                    OverlayBarContent { // [rice-recovery] bar redesign v1"
 
@@ -35,13 +38,15 @@ PY
 
 if [[ "${1:-}" == "--remove" ]]; then
   swap "$OURS" "$STOCK" || exit 1   # Bar.qml first, so it never names a missing file
-  rm -f "$DEST"
+  rm -f "$DEST" "$CLAUDE_DEST"
   echo "Bar.qml: stock bar restored"
   exit 0
 fi
 
 [[ -f "$BAR/NetworkSpeed.qml" ]] || { echo "!! $BAR/NetworkSpeed.qml missing: run apply/netspeed.sh first"; exit 1; }
 [[ -f "$BAR/OverlayMedia.qml" && -f "$BAR/../../../services/NearbyMusic.qml" ]] || { echo "!! OverlayMedia.qml / NearbyMusic.qml missing: run apply/music.sh first"; exit 1; }
-cp -f "$SRC" "$DEST"                # the file first, so Bar.qml never names a missing file
+cp -f "$CLAUDE_SRC" "$CLAUDE_DEST"  # the files first, so nothing ever names a missing file
+cp -f "$SRC" "$DEST"
 swap "$STOCK" "$OURS" || exit 1
+command -v claude >/dev/null 2>&1 || echo "note: claude (Claude Code) isn't installed; its menu opens but sessions won't start"
 echo "Bar.qml: redesigned bar in place"

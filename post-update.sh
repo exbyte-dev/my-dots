@@ -24,7 +24,8 @@
 #   - Nearby music, synced lyrics, the bar's media pill with "heard today", the songrec 0.8 fix
 #   - desktop cards (now playing + lyrics, GitHub) and the battery extras (Battery care toggle,
 #     mouse/keyboard batteries in the battery popup)
-#   - the redesigned bar (pill islands, clock centred, workspaces left, no window title)
+#   - the redesigned bar (pill islands, clock centred, workspaces + load left, no window title,
+#     Claude Code menu in place of the Gemini button)
 #   - the app drawer on Super+Space (search, category chips, frequently used, icon grid)
 #   - Howdy face unlock on ii's lock screen
 #   - who said the clock quote, shown on hover
@@ -259,7 +260,8 @@ else
 fi
 
 # 6a2. redesigned bar: Bar.qml uses OverlayBarContent.qml (needs 6 and 6a: NetworkSpeed, OverlaySettings)
-if grep -qF '[rice-recovery] bar redesign v1' "$BAR/Bar.qml" 2>/dev/null && cmp -s "$O/quickshell/OverlayBarContent.qml" "$BAR/OverlayBarContent.qml"; then ok "redesigned bar"
+if grep -qF '[rice-recovery] bar redesign v1' "$BAR/Bar.qml" 2>/dev/null && cmp -s "$O/quickshell/OverlayBarContent.qml" "$BAR/OverlayBarContent.qml" \
+   && cmp -s "$O/quickshell/ClaudeCodeButton.qml" "$BAR/ClaudeCodeButton.qml"; then ok "redesigned bar"
 else
   fix "install the redesigned bar"
   $CHECK || "$O/apply/bar-layout.sh" || warn "apply/bar-layout.sh failed (ii's Bar.qml changed upstream?). The stock bar still works."
