@@ -23,4 +23,9 @@ hl.on("hyprland.start", function ()
     -- input-remapper: load the autoload presets (e.g. "maus" for the MX Anywhere 2S).
     -- Plasma did this via the XDG autostart entry, which Hyprland doesn't run.
     hl.exec_cmd("input-remapper-control --command stop-all && input-remapper-control --command autoload")
+
+    -- KDE Connect daemon (phone link; the Glo pill's balance SMS needs it too).
+    -- Its XDG autostart entry is skipped under Hyprland. kdeconnectd is single-instance,
+    -- so this is harmless if D-Bus activation already started it.
+    hl.exec_cmd("/usr/bin/kdeconnectd")
 end)
