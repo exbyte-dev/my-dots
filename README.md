@@ -1,4 +1,4 @@
-# ii-overlay
+# my-dots
 
 My personal layer on top of [end-4's illogical-impulse](https://github.com/end-4/dots-hyprland)
 (Hyprland + Quickshell). ii itself stays stock: everything here is either a new Quickshell
@@ -45,7 +45,7 @@ battery/ visualizer/ lib/ quotes/
 Needs a working ii install first. The scripts expect this repo at `~/.local/share/ii-overlay`.
 
 ```sh
-git clone https://github.com/exbyte-dev/ii-overlay ~/.local/share/ii-overlay
+git clone https://github.com/exbyte-dev/my-dots ~/.local/share/ii-overlay
 cd ~/.local/share/ii-overlay
 ./post-update.sh --check   # what would change
 ./post-update.sh           # apply everything
