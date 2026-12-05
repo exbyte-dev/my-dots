@@ -11,7 +11,7 @@ overwrites things.
 | Feature | Script |
 | --- | --- |
 | **App drawer** on Super+Space: search (names, descriptions, keywords), category chips with counts, "Frequently used", icon grid, keyboard navigation | `apply-app-drawer.sh` |
-| **Redesigned bar**: floating pill islands, clock centred, workspaces + load on the left, Claude Code menu | `apply-bar-layout.sh` |
+| **Redesigned bar**: floating pill islands, clock centred, workspaces on the left, no window title | `apply-bar-layout.sh` |
 | **Network meter** in the bar | `apply-netspeed.sh` |
 | **Nearby music** (continuous song recognition), **synced lyrics**, media pill with "heard today" | `apply-music.sh` |
 | **Desktop cards**: now playing + lyrics, GitHub dev stats | `apply-desktop.sh` |
