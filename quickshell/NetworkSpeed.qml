@@ -16,7 +16,7 @@ Item {
     property real txRate: 0
     property var previous: null
 
-    implicitWidth: row.implicitWidth + 8
+    implicitWidth: row.implicitWidth
     implicitHeight: Appearance.sizes.barHeight
 
     function human(bytesPerSecond) {
@@ -57,14 +57,14 @@ Item {
 
     TextMetrics {
         id: widest
-        text: "999K"
+        text: "99K" // room for the usual speeds; 100K+ and M widen the pill a little
         font.pixelSize: Appearance.font.pixelSize.small
     }
 
     RowLayout {
         id: row
         anchors.centerIn: parent
-        spacing: 1
+        spacing: 0
 
         MaterialSymbol {
             text: "arrow_downward"
@@ -78,7 +78,7 @@ Item {
             color: Appearance.colors.colOnLayer1
         }
         MaterialSymbol {
-            Layout.leftMargin: 4
+            Layout.leftMargin: 6
             text: "arrow_upward"
             iconSize: Appearance.font.pixelSize.normal
             color: Appearance.colors.colOnLayer1
