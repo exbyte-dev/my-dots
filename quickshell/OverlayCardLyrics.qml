@@ -11,7 +11,7 @@ import Quickshell.Services.Mpris
 // PlayerControl loads this by file name and grows by extraHeight while it's shown (MediaControls.qml
 // adds that to the card's height), so with no lyrics the card is exactly ii's.
 // Source of truth: ~/.local/share/ii-overlay/quickshell/OverlayCardLyrics.qml
-// (installed into ii, and PlayerControl/MediaControls patched, by ~/.local/share/ii-overlay/apply-music.sh).
+// (installed into ii, and PlayerControl/MediaControls patched, by ~/.local/share/ii-overlay/apply/music.sh).
 Item {
     id: root
     property MprisPlayer player

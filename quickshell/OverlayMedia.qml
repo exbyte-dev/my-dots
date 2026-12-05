@@ -16,7 +16,7 @@ import Quickshell.Hyprland
 //    click (folded each time the popup opens). Music playing here shows its lyrics in ii's media card
 //    instead (OverlayCardLyrics.qml), so there's no popup on top of that card.
 // Used by OverlayBarContent.qml. Source of truth: ~/.local/share/ii-overlay/quickshell/OverlayMedia.qml
-// (installed into ii by ~/.local/share/ii-overlay/apply-music.sh).
+// (installed into ii by ~/.local/share/ii-overlay/apply/music.sh).
 Item {
     id: root
     property bool borderless: Config.options.bar.borderless

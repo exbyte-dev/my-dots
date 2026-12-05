@@ -9,7 +9,7 @@ import Quickshell
 import Quickshell.Services.Pipewire
 
 /**
- * [rice-recovery] (apply-audio.sh) The sidebar's speaker or mic slider with an arrow beside it.
+ * [rice-recovery] (apply/audio.sh) The sidebar's speaker or mic slider with an arrow beside it.
  * The arrow unfolds the devices to switch between and a volume slider for each app.
  * QuickSliders.qml wraps its own QuickSlider in this, so the slider keeps ii's look.
  */

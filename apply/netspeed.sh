@@ -2,8 +2,8 @@
 # Install the network meter into ii's bar. Idempotent: safe to run again,
 # e.g. after "./setup install" overwrote ~/.config/quickshell.
 # Shown only when Settings > Extras > Bar > Network meter is on (OverlaySettings).
-#   apply-netspeed.sh          install / reinstall (also upgrades an older insertion)
-#   apply-netspeed.sh --remove take it out again
+#   apply/netspeed.sh          install / reinstall (also upgrades an older insertion)
+#   apply/netspeed.sh --remove take it out again
 set -uo pipefail
 SRC="$HOME/.local/share/ii-overlay/quickshell/NetworkSpeed.qml"
 BAR="${II_BAR_DIR:-$HOME/.config/quickshell/ii/modules/ii/bar}"

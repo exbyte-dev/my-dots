@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Battery extras for ii: the Battery care quick toggle (stop charging at 80%) and mouse/keyboard/
 # headset batteries in the bar's battery popup. Idempotent.
-#   apply-battery.sh          install / update
-#   apply-battery.sh --remove take them out
-# Battery care also needs apply-battery-care.sh once (udev rule, asks for sudo; ii updates keep it).
+#   apply/battery.sh          install / update
+#   apply/battery.sh --remove take them out
+# Battery care also needs apply/battery-care.sh once (udev rule, asks for sudo; ii updates keep it).
 set -uo pipefail
 O="$HOME/.local/share/ii-overlay"
 II="${II_DIR:-$HOME/.config/quickshell/ii}"
@@ -17,7 +17,7 @@ patch_popup() { # patch_popup add|remove
 import sys
 path, mode = sys.argv[1:3]
 text = open(path).read()
-LINE = "\n        PeripheralBatteries {} // [rice-recovery] mouse/keyboard batteries (apply-battery.sh)\n"
+LINE = "\n        PeripheralBatteries {} // [rice-recovery] mouse/keyboard batteries (apply/battery.sh)\n"
 orig = text
 text = text.replace(LINE, "")
 if mode == "add":
@@ -47,5 +47,5 @@ install -Dm644 "$O/quickshell/AndroidBatteryCareToggle.qml" "$ANDROID/AndroidBat
 install -Dm644 "$O/quickshell/PeripheralBatteries.qml" "$BAR/PeripheralBatteries.qml"
 python3 -I "$O/lib/quick-toggle.py" add batteryCare AndroidBatteryCareToggle "$II" || exit 1
 patch_popup add || exit 1
-"$O/apply-battery-care.sh" --check || echo "note: Battery care needs a one-time setup: $O/apply-battery-care.sh (asks for sudo)"
+"$O/apply/battery-care.sh" --check || echo "note: Battery care needs a one-time setup: $O/apply/battery-care.sh (asks for sudo)"
 echo "battery extras installed"

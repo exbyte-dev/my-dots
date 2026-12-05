@@ -3,7 +3,7 @@
 // exact centre of the bar, no window title.
 //   [✦][workspaces][media]          [clock • date]          [load | net][utils | battery][tray][status]
 // Source of truth: ~/.local/share/ii-overlay/quickshell/OverlayBarContent.qml
-// (installed by ~/.local/share/ii-overlay/apply-bar-layout.sh, which points Bar.qml at it;
+// (installed by ~/.local/share/ii-overlay/apply/bar-layout.sh, which points Bar.qml at it;
 // ii's own BarContent.qml is left alone).
 import qs.modules.ii.bar.weather
 import QtQuick
@@ -165,7 +165,7 @@ Item { // Bar content region
             }
 
             Island { // Media: only while something is loaded in a player
-                // also shown for the song heard nearby (Nearby music, apply-music.sh)
+                // also shown for the song heard nearby (Nearby music, apply/music.sh)
                 visible: root.useShortenedForm < 2 && ((MprisController.activePlayer?.trackTitle?.length ?? 0) > 0
                     || (NearbyMusic.active && NearbyMusic.hasTrack))
                 Layout.maximumWidth: 320
@@ -249,7 +249,7 @@ Item { // Bar content region
                 visible: gloPill.item?.shown ?? false
                 padding: 8
 
-                Loader { // by file name, so the bar still loads if apply-glo.sh hasn't run
+                Loader { // by file name, so the bar still loads if apply/glo.sh hasn't run
                     id: gloPill
                     Layout.alignment: Qt.AlignVCenter
                     active: root.useShortenedForm < 2 && (OverlaySettings.options.gloRouter?.enable ?? false)

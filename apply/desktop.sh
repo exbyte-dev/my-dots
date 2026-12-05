@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Desktop cards (now playing + lyrics + heard today, GitHub dev card) for ii. Idempotent.
-#   apply-desktop.sh          install / update
-#   apply-desktop.sh --remove take them out
+#   apply/desktop.sh          install / update
+#   apply/desktop.sh --remove take them out
 # Installs quickshell/overlayDesktop/ as ii's modules/ii/overlayDesktop and DevStats.qml as a
 # service, and patches ii's Background.qml (one import + one Loader) so the cards draw inside the
 # wallpaper window (a separate "bottom" layer window ends up under ii's wallpaper). The import is
 # also what makes Quickshell register the folder as a module, so the cards can see each other.
-# Needs OverlaySettings (apply-settings.sh) and NearbyMusic/Lyrics (apply-music.sh).
+# Needs OverlaySettings (apply/settings.sh) and NearbyMusic/Lyrics (apply/music.sh).
 set -uo pipefail
 O="$HOME/.local/share/ii-overlay"
 II="${II_DIR:-$HOME/.config/quickshell/ii}"
@@ -33,8 +33,8 @@ patch_background() { # patch_background add|remove: create the cards inside ii's
 import re, sys
 path, mode = sys.argv[1:3]
 text = open(path).read()
-IMPORT = "import qs.modules.ii.overlayDesktop // [rice-recovery] desktop cards (apply-desktop.sh)\n"
-BLOCK = ("            Loader { // [rice-recovery] desktop cards (apply-desktop.sh)\n"
+IMPORT = "import qs.modules.ii.overlayDesktop // [rice-recovery] desktop cards (apply/desktop.sh)\n"
+BLOCK = ("            Loader { // [rice-recovery] desktop cards (apply/desktop.sh)\n"
          "                anchors.fill: parent\n"
          "                z: 1 // above ii's clock/weather\n"
          "                active: !GlobalStates.screenLocked\n"
@@ -43,7 +43,7 @@ BLOCK = ("            Loader { // [rice-recovery] desktop cards (apply-desktop.s
 orig = text
 text = text.replace(IMPORT, "").replace(BLOCK, "")
 # the earlier version loaded the cards by path; drop that block too
-text = re.sub(r"            Loader \{ // \[rice-recovery\] desktop cards \(apply-desktop.sh\)\n(?:.*\n)*?            \}\n\n", "", text)
+text = re.sub(r"            Loader \{ // \[rice-recovery\] desktop cards \(apply/desktop.sh\)\n(?:.*\n)*?            \}\n\n", "", text)
 if mode == "add":
     imp_anchor = "import qs.modules.ii.background.widgets\n"
     anchor = "            WidgetCanvas {\n                id: widgetCanvas\n"
@@ -66,7 +66,7 @@ if [[ "${1:-}" == "--remove" ]]; then
 fi
 
 [[ -f "$BACKGROUND" ]] || { echo "!! $BACKGROUND not found (ii layout changed?)"; exit 1; }
-[[ -f "$II/services/NearbyMusic.qml" && -f "$II/services/Lyrics.qml" ]] || { echo "!! run apply-music.sh first"; exit 1; }
+[[ -f "$II/services/NearbyMusic.qml" && -f "$II/services/Lyrics.qml" ]] || { echo "!! run apply/music.sh first"; exit 1; }
 chmod +x "$O/dev/dev-stats.py"
 install -Dm644 "$O/quickshell/DevStats.qml" "$II/services/DevStats.qml"
 mkdir -p "$DEST"

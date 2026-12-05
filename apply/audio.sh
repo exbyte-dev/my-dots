@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Speaker and mic sliders in ii's sidebar: an arrow beside each unfolds the devices to switch
 # between and a volume slider per app (OverlayAudioSlider.qml). Idempotent.
-#   apply-audio.sh          install / update
-#   apply-audio.sh --remove take it out
+#   apply/audio.sh          install / update
+#   apply/audio.sh --remove take it out
 # Patches QuickSliders.qml, which "./setup install" overwrites, so post-update.sh re-runs this.
 # The sliders show only with Settings > Sidebar > Quick sliders on (volume and/or mic).
 set -uo pipefail
@@ -15,7 +15,7 @@ patch_sliders() { # patch_sliders add|remove: wrap the volume and mic QuickSlide
   python3 -I - "$SLIDERS" "$1" <<'PY'
 import sys
 path, mode = sys.argv[1:3]
-OPEN = "            sourceComponent: OverlayAudioSlider { // [rice-recovery] devices + app volumes (apply-audio.sh)"
+OPEN = "            sourceComponent: OverlayAudioSlider { // [rice-recovery] devices + app volumes (apply/audio.sh)"
 PLAIN = "            sourceComponent: QuickSlider {"
 CLOSE = "            }"
 KINDS = {'materialSymbol: "volume_up"': "true", 'materialSymbol: "mic"': "false"}

@@ -8,7 +8,7 @@ import Quickshell.Io
 
 // [rice-recovery] Cards on the desktop: now playing (+ synced lyrics, heard today) and a GitHub dev card.
 // Drawn inside ii's wallpaper window (Background.qml imports this folder and creates it; patched by
-// apply-desktop.sh), so they sit on the wallpaper like ii's clock: under your windows, hidden on the
+// apply/desktop.sh), so they sit on the wallpaper like ii's clock: under your windows, hidden on the
 // lock screen. A separate layer can't work here: ii's wallpaper shares the "bottom" layer and covers it.
 // Drag a card to move it. Settings: OverlaySettings.options.desktopCards (Settings > Extras > Desktop cards).
 // Source of truth: ~/.local/share/ii-overlay/quickshell/overlayDesktop/ (all files in that folder)

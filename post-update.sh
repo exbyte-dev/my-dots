@@ -72,7 +72,7 @@ if cmp -s "$O/terminal/starship.toml" "$HOME/.config/starship.toml" \
    && grep -qx 'background_opacity 0.85' "$K" 2>/dev/null; then ok "terminal look (starship, fastfetch, kitty opacity)"
 else
   fix "install the terminal look (starship, fastfetch, kitty opacity)"
-  $CHECK || "$O/apply-terminal-look.sh" || warn "apply-terminal-look.sh failed"
+  $CHECK || "$O/apply/terminal-look.sh" || warn "apply/terminal-look.sh failed"
 fi
 grep -q 'starship init zsh' "$HOME/.zshrc" 2>/dev/null || warn "~/.zshrc doesn't start starship (eval \"\$(starship init zsh)\"); see backups/20261127-terminal-look"
 
@@ -81,7 +81,7 @@ if cmp -s "$O/launcher/fuzzel.ini" "$HOME/.config/fuzzel/fuzzel.ini" \
    && cmp -s "$O/launcher/fuzzel_theme.ini" "$HOME/.config/matugen/templates/fuzzel/fuzzel_theme.ini"; then ok "launcher look (fuzzel)"
 else
   fix "install the launcher look (fuzzel)"
-  $CHECK || "$O/apply-launcher-look.sh" || warn "apply-launcher-look.sh failed"
+  $CHECK || "$O/apply/launcher-look.sh" || warn "apply/launcher-look.sh failed"
 fi
 
 # 2. password store for Chromium/Electron apps (read by their launchers in both sessions)
@@ -185,7 +185,7 @@ if grep -qF '// [rice-recovery] extras' "$IIQ/settings.qml" 2>/dev/null \
    && cmp -s "$O/quickshell/ExtrasConfig.qml" "$IIQ/modules/settings/ExtrasConfig.qml"; then ok "Settings > Extras page"
 else
   fix "add the Extras page to ii's settings"
-  $CHECK || "$O/apply-settings.sh" || warn "apply-settings.sh failed (ii's settings.qml changed upstream?)"
+  $CHECK || "$O/apply/settings.sh" || warn "apply/settings.sh failed (ii's settings.qml changed upstream?)"
 fi
 
 # 6. network meter in the bar
@@ -193,7 +193,7 @@ BAR="$HOME/.config/quickshell/ii/modules/ii/bar"
 if grep -qF '// [rice-recovery] network meter v2' "$BAR/BarContent.qml" 2>/dev/null && cmp -s "$O/quickshell/NetworkSpeed.qml" "$BAR/NetworkSpeed.qml"; then ok "network meter in the bar"
 else
   fix "install the network meter into the bar"
-  if ! $CHECK; then "$O/apply-netspeed.sh" || warn "apply-netspeed.sh failed (BarContent.qml changed upstream?)"; shell_restart=true; fi
+  if ! $CHECK; then "$O/apply/netspeed.sh" || warn "apply/netspeed.sh failed (BarContent.qml changed upstream?)"; shell_restart=true; fi
 fi
 
 # 6a1. Glo router pill (needs 6a: OverlaySettings). The bar loads it by file name, so order vs 6a2 doesn't matter.
@@ -201,7 +201,7 @@ if cmp -s "$O/quickshell/GloRouter.qml" "$IIQ/services/GloRouter.qml" \
    && cmp -s "$O/quickshell/GloRouterPill.qml" "$BAR/GloRouterPill.qml"; then ok "Glo router pill in the bar"
 else
   fix "install the Glo router pill into the bar"
-  $CHECK || "$O/apply-glo.sh" || warn "apply-glo.sh failed (ii's services/ or bar/ moved upstream?)"
+  $CHECK || "$O/apply/glo.sh" || warn "apply/glo.sh failed (ii's services/ or bar/ moved upstream?)"
 fi
 
 # 6a3. Nearby music + lyrics + media pill (needs 6a). Must come before 6a2: the bar uses OverlayMedia.qml.
@@ -214,7 +214,7 @@ if same NearbyMusic.qml "$IIQ/services/NearbyMusic.qml" && same Lyrics.qml "$IIQ
    && grep -qF '# [rice-recovery] songrec 0.8 prints compact JSON' "$IIQ/scripts/musicRecognition/recognize-music.sh" 2>/dev/null; then ok "Nearby music, lyrics, media pill"
 else
   fix "install Nearby music, lyrics and the media pill"
-  $CHECK || "$O/apply-music.sh" || warn "apply-music.sh failed (ii's quick toggles or recognize-music.sh changed upstream?)"
+  $CHECK || "$O/apply/music.sh" || warn "apply/music.sh failed (ii's quick toggles or recognize-music.sh changed upstream?)"
 fi
 
 # 6a4. desktop cards (needs 6a3)
@@ -225,7 +225,7 @@ if $desktop_ok && same DevStats.qml "$IIQ/services/DevStats.qml" \
    && ! grep -qF '[rice-recovery] desktop cards' "$IIQ/panelFamilies/IllogicalImpulseFamily.qml" 2>/dev/null; then ok "desktop cards"
 else
   fix "install the desktop cards"
-  $CHECK || "$O/apply-desktop.sh" || warn "apply-desktop.sh failed (ii's Background.qml changed upstream?)"
+  $CHECK || "$O/apply/desktop.sh" || warn "apply/desktop.sh failed (ii's Background.qml changed upstream?)"
 fi
 
 # 6a5. battery extras: Battery care toggle + peripheral batteries in the battery popup
@@ -236,10 +236,10 @@ if same BatteryCare.qml "$IIQ/services/BatteryCare.qml" && same PeripheralBatter
    && grep -qF 'roleValue: "batteryCare"; AndroidBatteryCareToggle { // [rice-recovery] toggle' "$TOGGLES/androidStyle/AndroidToggleDelegateChooser.qml" 2>/dev/null; then ok "battery extras"
 else
   fix "install the battery extras"
-  $CHECK || "$O/apply-battery.sh" || warn "apply-battery.sh failed (ii's BatteryPopup.qml or quick toggles changed upstream?)"
+  $CHECK || "$O/apply/battery.sh" || warn "apply/battery.sh failed (ii's BatteryPopup.qml or quick toggles changed upstream?)"
 fi
-if "$O/apply-battery-care.sh" --check; then ok "Battery care can change the charge limit (udev rule in place)"
-else ok "Battery care not set up yet (optional, once: $O/apply-battery-care.sh)"; fi
+if "$O/apply/battery-care.sh" --check; then ok "Battery care can change the charge limit (udev rule in place)"
+else ok "Battery care not set up yet (optional, once: $O/apply/battery-care.sh)"; fi
 
 # 6a6. speaker/mic sliders in the sidebar: device switcher + per-app volumes (patches QuickSliders.qml)
 SR="$IIQ/modules/ii/sidebarRight"
@@ -247,7 +247,7 @@ if same OverlayAudioSlider.qml "$SR/OverlayAudioSlider.qml" \
    && [[ "$(grep -cF '[rice-recovery] devices + app volumes' "$SR/QuickSliders.qml" 2>/dev/null)" == 2 ]]; then ok "audio devices + app volumes in the sidebar sliders"
 else
   fix "add audio devices + app volumes to the sidebar sliders"
-  $CHECK || "$O/apply-audio.sh" || warn "apply-audio.sh failed (ii's QuickSliders.qml changed upstream?). The plain sliders still work."
+  $CHECK || "$O/apply/audio.sh" || warn "apply/audio.sh failed (ii's QuickSliders.qml changed upstream?). The plain sliders still work."
 fi
 
 # 6a7. app drawer (patches IllogicalImpulseFamily.qml; its Super+Space bind lives in hypr/custom, which ii leaves alone)
@@ -255,14 +255,14 @@ if grep -qF '[rice-recovery] app drawer' "$IIQ/panelFamilies/IllogicalImpulseFam
    && diff -rq "$O/quickshell/overlayAppDrawer" "$IIQ/modules/ii/overlayAppDrawer" >/dev/null 2>&1; then ok "app drawer"
 else
   fix "install the app drawer"
-  $CHECK || "$O/apply-app-drawer.sh" || warn "apply-app-drawer.sh failed (ii's IllogicalImpulseFamily.qml changed upstream?). Super+Space falls back to fuzzel."
+  $CHECK || "$O/apply/app-drawer.sh" || warn "apply/app-drawer.sh failed (ii's IllogicalImpulseFamily.qml changed upstream?). Super+Space falls back to fuzzel."
 fi
 
 # 6a2. redesigned bar: Bar.qml uses OverlayBarContent.qml (needs 6 and 6a: NetworkSpeed, OverlaySettings)
 if grep -qF '[rice-recovery] bar redesign v1' "$BAR/Bar.qml" 2>/dev/null && cmp -s "$O/quickshell/OverlayBarContent.qml" "$BAR/OverlayBarContent.qml"; then ok "redesigned bar"
 else
   fix "install the redesigned bar"
-  $CHECK || "$O/apply-bar-layout.sh" || warn "apply-bar-layout.sh failed (ii's Bar.qml changed upstream?). The stock bar still works."
+  $CHECK || "$O/apply/bar-layout.sh" || warn "apply/bar-layout.sh failed (ii's Bar.qml changed upstream?). The stock bar still works."
 fi
 
 # 6b. Howdy face unlock on ii's lock screen (patches ii's lock QML; Quickshell hot-reloads it)
@@ -271,7 +271,7 @@ if grep -qF '[rice-recovery] howdy v2' "$LOCK/LockContext.qml" 2>/dev/null && gr
    && cmp -s "$O/quickshell/howdy.conf" "$LOCK/pam/howdy.conf"; then ok "Howdy face unlock on the lock screen"
 else
   fix "add Howdy face unlock to ii's lock screen"
-  $CHECK || "$O/apply-howdy-lock.sh" || warn "apply-howdy-lock.sh failed (ii's lock code changed upstream?). Password unlock still works."
+  $CHECK || "$O/apply/howdy-lock.sh" || warn "apply/howdy-lock.sh failed (ii's lock code changed upstream?). Password unlock still works."
 fi
 
 # 6b2. who said the clock quote, on hover (patches ii's CookieQuote.qml)
@@ -279,7 +279,7 @@ CQ="$HOME/.config/quickshell/ii/modules/ii/background/widgets/clock/CookieQuote.
 if grep -qF '[rice-recovery] quote source v4' "$CQ" 2>/dev/null && grep -qF '[rice-recovery] quote source v4' "$(dirname "$CQ")/DigitalClock.qml" 2>/dev/null && cmp -s "$O/quickshell/QuoteSourceTip.qml" "$(dirname "$CQ")/QuoteSourceTip.qml"; then ok "quote source on hover"
 else
   fix "add 'who said it' hover to the clock quote"
-  $CHECK || "$O/apply-quote-hover.sh" || warn "apply-quote-hover.sh failed (ii's CookieQuote.qml changed upstream?)"
+  $CHECK || "$O/apply/quote-hover.sh" || warn "apply/quote-hover.sh failed (ii's CookieQuote.qml changed upstream?)"
 fi
 
 # 6c. Papirus icons: kde-material-you-colors re-applies its icon setting on every wallpaper change

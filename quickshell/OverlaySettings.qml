@@ -100,7 +100,7 @@ Singleton {
             property JsonObject lock: JsonObject {
                 property bool faceUnlock: true
             }
-            // Apps launched at login by ~/.local/share/ii-overlay/autostart.sh
+            // Apps launched at login by ~/.local/share/ii-overlay/bin/autostart.sh
             // (called from ~/.config/hypr/custom/execs.lua). workspace 0 = wherever you are.
             property JsonObject autostart: JsonObject {
                 property list<var> apps: [

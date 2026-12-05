@@ -2,7 +2,7 @@
 # Rounded "pill" segments like the bar. Only the 16 terminal colours are used, so the
 # prompt follows the wallpaper palette in both Konsole (MaterialYou scheme) and kitty.
 # Source of truth: ~/.local/share/ii-overlay/terminal/starship.toml
-# (installed by apply-terminal-look.sh; ii ships its own starship.toml and would overwrite it).
+# (installed by apply/terminal-look.sh; ii ships its own starship.toml and would overwrite it).
 "$schema" = "https://starship.rs/config-schema.json"
 
 add_newline = true

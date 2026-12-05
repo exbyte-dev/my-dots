@@ -6,7 +6,7 @@ import QtQuick
 import Quickshell
 import qs.services
 
-// [rice-recovery] Source of truth: ~/.local/share/ii-overlay/quickshell/AndroidNearbyMusicToggle.qml (apply-music.sh)
+// [rice-recovery] Source of truth: ~/.local/share/ii-overlay/quickshell/AndroidNearbyMusicToggle.qml (apply/music.sh)
 AndroidQuickToggleButton {
     toggleModel: NearbyMusicToggle {}
 }

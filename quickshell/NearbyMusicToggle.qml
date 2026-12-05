@@ -5,7 +5,7 @@ import qs.services
 import qs.modules.common
 
 // [rice-recovery] Quick toggle model for Nearby music (NearbyMusic.qml).
-// Source of truth: ~/.local/share/ii-overlay/quickshell/NearbyMusicToggle.qml (apply-music.sh)
+// Source of truth: ~/.local/share/ii-overlay/quickshell/NearbyMusicToggle.qml (apply/music.sh)
 QuickToggleModel {
     name: Translation.tr("Nearby music")
     toggled: NearbyMusic.enabled

@@ -9,8 +9,8 @@ import Quickshell.Io
 /**
  * [rice-recovery] Battery care: Dell "Custom" charging that stops at OverlaySettings.batteryCare.end
  * (default 80%) while plugged in, vs Dell's "Adaptive". Reads and writes BAT0's sysfs through
- * ~/.local/share/ii-overlay/battery/battery-care.sh; writing needs apply-battery-care.sh once.
- * Source of truth: ~/.local/share/ii-overlay/quickshell/BatteryCare.qml (apply-battery.sh)
+ * ~/.local/share/ii-overlay/battery/battery-care.sh; writing needs apply/battery-care.sh once.
+ * Source of truth: ~/.local/share/ii-overlay/quickshell/BatteryCare.qml (apply/battery.sh)
  */
 Singleton {
     id: root
@@ -33,7 +33,7 @@ Singleton {
     function setOn(value) {
         if (!root.writable) {
             Quickshell.execDetached(["notify-send", Translation.tr("Battery care needs a one-time setup"),
-                Translation.tr("Run ~/.local/share/ii-overlay/apply-battery-care.sh in a terminal (it asks for your password)"),
+                Translation.tr("Run ~/.local/share/ii-overlay/apply/battery-care.sh in a terminal (it asks for your password)"),
                 "-a", "Shell"]);
             return;
         }

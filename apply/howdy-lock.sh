@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Add Howdy face unlock to ii's Quickshell lock screen. Idempotent: safe to
 # run again, e.g. after "./setup install" overwrote ~/.config/quickshell.
-#   apply-howdy-lock.sh           install / reinstall
-#   apply-howdy-lock.sh --remove  restore ii's original lock files (from ~/.cache/dots-hyprland)
+#   apply/howdy-lock.sh           install / reinstall
+#   apply/howdy-lock.sh --remove  restore ii's original lock files (from ~/.cache/dots-hyprland)
 #
 # Same pattern as ii's own fingerprint unlock: a second PamContext with a
 # private PAM file (pam/howdy.conf: "auth sufficient pam_howdy.so"), run as the

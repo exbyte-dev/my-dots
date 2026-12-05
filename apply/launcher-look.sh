@@ -2,8 +2,8 @@
 # Launcher look: a roomier, rounder fuzzel with icons, a search glyph and a match counter,
 # colored from the wallpaper like the rest of ii. Idempotent: safe to run again, e.g. after
 # "./setup install" put ii's fuzzel.ini and matugen fuzzel template back.
-#   apply-launcher-look.sh          install / update, and recolor fuzzel from the current scheme
-#   apply-launcher-look.sh --remove ii's fuzzel.ini and matugen template back
+#   apply/launcher-look.sh          install / update, and recolor fuzzel from the current scheme
+#   apply/launcher-look.sh --remove ii's fuzzel.ini and matugen template back
 set -uo pipefail
 O="$HOME/.local/share/ii-overlay"
 INI="$HOME/.config/fuzzel/fuzzel.ini"

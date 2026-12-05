@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # App drawer for ii: search, category chips, "Frequently used" and a grid of every app,
 # opened with Super+Space (hypr/custom/keybinds.lua). Idempotent.
-#   apply-app-drawer.sh          install / update
-#   apply-app-drawer.sh --remove take it out
+#   apply/app-drawer.sh          install / update
+#   apply/app-drawer.sh --remove take it out
 # Installs quickshell/overlayAppDrawer/ as ii's modules/ii/overlayAppDrawer and patches
 # IllogicalImpulseFamily.qml (one import + one PanelLoader). Quickshell hot-reloads it.
 set -uo pipefail
@@ -16,8 +16,8 @@ patch_family() { # patch_family add|remove
 import sys
 path, mode = sys.argv[1:3]
 text = open(path).read()
-IMPORT = "import qs.modules.ii.overlayAppDrawer // [rice-recovery] app drawer (apply-app-drawer.sh)\n"
-LOADER = "    PanelLoader { component: OverlayAppDrawer {} } // [rice-recovery] app drawer (apply-app-drawer.sh)\n"
+IMPORT = "import qs.modules.ii.overlayAppDrawer // [rice-recovery] app drawer (apply/app-drawer.sh)\n"
+LOADER = "    PanelLoader { component: OverlayAppDrawer {} } // [rice-recovery] app drawer (apply/app-drawer.sh)\n"
 orig = text
 text = text.replace(IMPORT, "").replace(LOADER, "")
 if mode == "add":

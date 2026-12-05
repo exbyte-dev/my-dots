@@ -5,7 +5,7 @@ import qs.services
 import qs.modules.common
 
 // [rice-recovery] Quick toggle model for Battery care (BatteryCare.qml).
-// Source of truth: ~/.local/share/ii-overlay/quickshell/BatteryCareToggle.qml (apply-battery.sh)
+// Source of truth: ~/.local/share/ii-overlay/quickshell/BatteryCareToggle.qml (apply/battery.sh)
 QuickToggleModel {
     name: Translation.tr("Battery care")
     available: BatteryCare.supported

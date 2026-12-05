@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Terminal look: starship prompt, fastfetch layout, translucent kitty. Idempotent: safe to
 # run again, e.g. after "./setup install" overwrote ~/.config/starship.toml and kitty.conf.
-#   apply-terminal-look.sh          install / update
-#   apply-terminal-look.sh --remove starship.toml back to ii's, fastfetch config and
+#   apply/terminal-look.sh          install / update
+#   apply/terminal-look.sh --remove starship.toml back to ii's, fastfetch config and
 #                                   kitty opacity removed
 # The prompt itself is switched on in ~/.zshrc (eval "$(starship init zsh)"), which ii's
 # installer never touches.

@@ -17,7 +17,7 @@ import Quickshell.Widgets
 // every app. Super+Space (hypr/custom/keybinds.lua) runs "qs ipc call appDrawer toggle";
 // fuzzel is the fallback when the shell isn't running.
 // Launch counts live in ~/.local/state/quickshell/user/app-drawer.json.
-// Source of truth: ~/.local/share/ii-overlay/quickshell/overlayAppDrawer/ (apply-app-drawer.sh)
+// Source of truth: ~/.local/share/ii-overlay/quickshell/overlayAppDrawer/ (apply/app-drawer.sh)
 Scope {
     id: root
     property bool open: false

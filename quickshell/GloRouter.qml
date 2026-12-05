@@ -13,7 +13,7 @@ import Quickshell.Io
 // Commands run one at a time: the router's session tokens don't like parallel requests.
 // Settings: OverlaySettings.options.gloRouter (Settings > Extras > Bar).
 // Source of truth: ~/.local/share/ii-overlay/quickshell/GloRouter.qml
-// (installed into ii by ~/.local/share/ii-overlay/apply-glo.sh).
+// (installed into ii by ~/.local/share/ii-overlay/apply/glo.sh).
 Singleton {
     id: root
 

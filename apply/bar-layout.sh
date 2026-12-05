@@ -2,13 +2,13 @@
 # Redesigned ii bar: floating pill "islands", clock + date in the exact centre,
 # workspaces on the left, no window title. Idempotent: safe to run again, e.g. after
 # "./setup install" overwrote ~/.config/quickshell.
-#   apply-bar-layout.sh          install / update
-#   apply-bar-layout.sh --remove back to ii's stock bar
+#   apply/bar-layout.sh          install / update
+#   apply/bar-layout.sh --remove back to ii's stock bar
 # Copies quickshell/OverlayBarContent.qml next to ii's BarContent.qml and points
-# Bar.qml at it. ii's own BarContent.qml is not touched (apply-netspeed.sh still
+# Bar.qml at it. ii's own BarContent.qml is not touched (apply/netspeed.sh still
 # patches it, so --remove gives the stock bar with the meter).
-# Needs NetworkSpeed.qml, OverlaySettings and OverlayMedia/NearbyMusic (apply-netspeed.sh,
-# apply-settings.sh, apply-music.sh).
+# Needs NetworkSpeed.qml, OverlaySettings and OverlayMedia/NearbyMusic (apply/netspeed.sh,
+# apply/settings.sh, apply/music.sh).
 set -uo pipefail
 SRC="$HOME/.local/share/ii-overlay/quickshell/OverlayBarContent.qml"
 BAR="${II_BAR_DIR:-$HOME/.config/quickshell/ii/modules/ii/bar}"
@@ -40,8 +40,8 @@ if [[ "${1:-}" == "--remove" ]]; then
   exit 0
 fi
 
-[[ -f "$BAR/NetworkSpeed.qml" ]] || { echo "!! $BAR/NetworkSpeed.qml missing: run apply-netspeed.sh first"; exit 1; }
-[[ -f "$BAR/OverlayMedia.qml" && -f "$BAR/../../../services/NearbyMusic.qml" ]] || { echo "!! OverlayMedia.qml / NearbyMusic.qml missing: run apply-music.sh first"; exit 1; }
+[[ -f "$BAR/NetworkSpeed.qml" ]] || { echo "!! $BAR/NetworkSpeed.qml missing: run apply/netspeed.sh first"; exit 1; }
+[[ -f "$BAR/OverlayMedia.qml" && -f "$BAR/../../../services/NearbyMusic.qml" ]] || { echo "!! OverlayMedia.qml / NearbyMusic.qml missing: run apply/music.sh first"; exit 1; }
 cp -f "$SRC" "$DEST"                # the file first, so Bar.qml never names a missing file
 swap "$STOCK" "$OURS" || exit 1
 echo "Bar.qml: redesigned bar in place"

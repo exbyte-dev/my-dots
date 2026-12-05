@@ -9,7 +9,7 @@ import Quickshell.Io
 /**
  * [rice-recovery] GitHub stats for the desktop dev card, from ~/.local/share/ii-overlay/dev/dev-stats.py
  * (gh CLI). Refreshes every OverlaySettings.desktopCards.devRefreshMinutes while the card is on.
- * Source of truth: ~/.local/share/ii-overlay/quickshell/DevStats.qml (apply-desktop.sh)
+ * Source of truth: ~/.local/share/ii-overlay/quickshell/DevStats.qml (apply/desktop.sh)
  */
 Singleton {
     id: root

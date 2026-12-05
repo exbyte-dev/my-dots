@@ -2,9 +2,9 @@
 # Install the Glo router pill (data balance + network mode) into ii's bar. Idempotent: safe
 # to run again, e.g. after "./setup install" overwrote ~/.config/quickshell.
 # Shown only when Settings > Extras > Bar > Glo router is on (OverlaySettings) and the router answers.
-#   apply-glo.sh          install / update
-#   apply-glo.sh --remove take it out (the bar loads the pill by file name, so it keeps working)
-# Needs OverlaySettings (apply-settings.sh) and the glorouter CLI (pipx); talks to the router
+#   apply/glo.sh          install / update
+#   apply/glo.sh --remove take it out (the bar loads the pill by file name, so it keeps working)
+# Needs OverlaySettings (apply/settings.sh) and the glorouter CLI (pipx); talks to the router
 # through glo/glo-router.sh, which stays here in the overlay.
 set -uo pipefail
 O="$HOME/.local/share/ii-overlay"
@@ -19,7 +19,7 @@ if [[ "${1:-}" == "--remove" ]]; then
 fi
 
 [[ -d "$II/services" && -d "$II/modules/ii/bar" ]] || { echo "!! $II/services or modules/ii/bar missing (ii layout changed?)"; exit 1; }
-[[ -f "$II/modules/common/OverlaySettings.qml" ]] || { echo "!! OverlaySettings.qml missing: run apply-settings.sh first"; exit 1; }
+[[ -f "$II/modules/common/OverlaySettings.qml" ]] || { echo "!! OverlaySettings.qml missing: run apply/settings.sh first"; exit 1; }
 chmod +x "$O/glo/glo-router.sh" "$O/glo/glo-router.py" "$O/glo/glo-phone.py"
 install -Dm644 "$O/quickshell/GloRouter.qml" "$SERVICE"    # the service first, so the pill never names a missing type
 install -Dm644 "$O/quickshell/GloRouterPill.qml" "$PILL"

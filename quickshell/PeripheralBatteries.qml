@@ -9,7 +9,7 @@ import Quickshell.Services.UPower
 // [rice-recovery] Mouse / keyboard / headset batteries for ii's battery popup (BatteryPopup.qml).
 // Logitech (hidpp) mice only report a coarse level, so the kernel's capacity_level wins over the
 // percentage when it's there.
-// Source of truth: ~/.local/share/ii-overlay/quickshell/PeripheralBatteries.qml (apply-battery.sh)
+// Source of truth: ~/.local/share/ii-overlay/quickshell/PeripheralBatteries.qml (apply/battery.sh)
 ColumnLayout {
     id: root
     spacing: 4

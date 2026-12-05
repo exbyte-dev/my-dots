@@ -39,7 +39,7 @@ pick() {
     | grep -zvxF -- "$current" | shuf -z -n1 | tr -d '\0'
 }
 
-QUOTE="$HOME/.local/share/ii-overlay/quote.sh"
+QUOTE="$HOME/.local/share/ii-overlay/bin/quote.sh"
 quote_mode() { setting '.quotes.changeWith // 0' 0; }   # 0: with wallpaper, 1: hourly, 2: daily
 current_path() { cat "$CURRENT_FILE" 2>/dev/null; }
 last_path=""; last_quote=0; last_quote_day=""

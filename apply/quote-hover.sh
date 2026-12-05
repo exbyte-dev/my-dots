@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Show who said the desktop clock quote when hovering it. Idempotent; safe to
 # run again after ii updates.
-#   apply-quote-hover.sh           install / reinstall (upgrades older versions)
-#   apply-quote-hover.sh --remove  restore ii's originals (from ~/.cache/dots-hyprland)
+#   apply/quote-hover.sh           install / reinstall (upgrades older versions)
+#   apply/quote-hover.sh --remove  restore ii's originals (from ~/.cache/dots-hyprland)
 #
 # Installs QuoteSourceTip.qml next to ii's clock files and puts it on the quote
 # in both clock styles: DigitalClock.qml (the quote ClockText, the style in

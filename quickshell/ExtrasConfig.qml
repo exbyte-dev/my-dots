@@ -390,7 +390,7 @@ ContentPage {
             buttonIcon: "battery_charging_80"
             text: BatteryCare.writable
                 ? Translation.tr("Stop charging at %1% while plugged in (now: %2)").arg(OverlaySettings.options.batteryCare.end).arg(BatteryCare.on ? Translation.tr("on, %1-%2%").arg(BatteryCare.currentStart).arg(BatteryCare.currentEnd) : BatteryCare.type)
-                : Translation.tr("Needs a one-time setup: run ~/.local/share/ii-overlay/apply-battery-care.sh in a terminal")
+                : Translation.tr("Needs a one-time setup: run ~/.local/share/ii-overlay/apply/battery-care.sh in a terminal")
             checked: BatteryCare.on
             onCheckedChanged: if (checked !== BatteryCare.on) BatteryCare.setOn(checked)
         }

@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Nearby music (continuous song recognition), synced lyrics and the bar's media pill with
 # "heard today", installed into ii. Idempotent: safe to run again, e.g. after "./setup install".
-#   apply-music.sh          install / update
-#   apply-music.sh --remove take it out (restores ii's own files from ~/.cache/dots-hyprland)
+#   apply/music.sh          install / update
+#   apply/music.sh --remove take it out (restores ii's own files from ~/.cache/dots-hyprland)
 # Also fixes ii's recognize-music.sh for songrec 0.8 (compact JSON, so "Recognize music" never matched),
 # and adds a synced-lyrics strip to ii's media card (OverlayCardLyrics.qml; patches PlayerControl.qml
 # and MediaControls.qml, which "./setup install" overwrites, so post-update.sh re-runs this).
-# Needs OverlaySettings (apply-settings.sh). The bar uses OverlayMedia.qml (apply-bar-layout.sh).
+# Needs OverlaySettings (apply/settings.sh). The bar uses OverlayMedia.qml (apply/bar-layout.sh).
 # Scripts stay in the overlay: music/nearby-listen.py (mic buffer + songrec), music/lyrics.py (lrclib.net).
 set -uo pipefail
 O="$HOME/.local/share/ii-overlay"
@@ -27,7 +27,7 @@ patch_card() { # patch_card add|remove: synced lyrics strip in ii's media card (
   python3 -I - "$MEDIA/PlayerControl.qml" "$MEDIA/MediaControls.qml" "$1" <<'PY'
 import sys
 player_path, controls_path, mode = sys.argv[1:4]
-TAG = " // [rice-recovery] lyrics strip (apply-music.sh)"
+TAG = " // [rice-recovery] lyrics strip (apply/music.sh)"
 PROP_ANCHOR = "    property real radius\n"
 PROP = "    property real overlayLyricsHeight: overlayLyrics.item?.extraHeight ?? 0" + TAG + "\n"
 ROW_ANCHOR = "        RowLayout {\n            anchors.fill: parent\n            anchors.margins: 13\n"
@@ -74,11 +74,11 @@ if [[ "${1:-}" == "--remove" ]]; then
   rm -f "$II/services/NearbyMusic.qml" "$II/services/Lyrics.qml" "$BAR/OverlayMedia.qml" \
         "$MODELS/NearbyMusicToggle.qml" "$ANDROID/AndroidNearbyMusicToggle.qml"
   restore scripts/musicRecognition/recognize-music.sh
-  echo "Nearby music removed (run apply-bar-layout.sh --remove too if the redesigned bar still names OverlayMedia)"
+  echo "Nearby music removed (run apply/bar-layout.sh --remove too if the redesigned bar still names OverlayMedia)"
   exit 0
 fi
 
-[[ -f "$II/modules/common/OverlaySettings.qml" ]] || { echo "!! OverlaySettings.qml missing: run apply-settings.sh first"; exit 1; }
+[[ -f "$II/modules/common/OverlaySettings.qml" ]] || { echo "!! OverlaySettings.qml missing: run apply/settings.sh first"; exit 1; }
 
 # One-time cleanup of the first version, which edited ii's own files directly
 grep -q 'NearbyMusic' "$BAR/Media.qml" 2>/dev/null && restore modules/ii/bar/Media.qml && echo "Media.qml: restored ii's version"

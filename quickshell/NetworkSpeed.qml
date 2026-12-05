@@ -8,7 +8,7 @@ import Quickshell.Io
 // Counts physical interfaces only (wl*, en*, eth*, ww*), so VPN tunnels
 // (Windscribe) don't double the numbers. Reads /proc/net/dev every 2 s.
 // Source of truth: ~/.local/share/ii-overlay/quickshell/NetworkSpeed.qml
-// (installed into ii by ~/.local/share/ii-overlay/apply-netspeed.sh).
+// (installed into ii by ~/.local/share/ii-overlay/apply/netspeed.sh).
 Item {
     id: root
     property int updateInterval: 2000

@@ -9,7 +9,7 @@ import QtQuick.Layouts
 // new balance right away) and buttons to switch the network mode.
 // Hidden when the router can't be reached (e.g. on another Wi-Fi).
 // Source of truth: ~/.local/share/ii-overlay/quickshell/GloRouterPill.qml
-// (installed into ii by ~/.local/share/ii-overlay/apply-glo.sh; the bar loads it by file name).
+// (installed into ii by ~/.local/share/ii-overlay/apply/glo.sh; the bar loads it by file name).
 // State lives in the GloRouter singleton (services/GloRouter.qml) so every screen shares one poller.
 MouseArea {
     id: root

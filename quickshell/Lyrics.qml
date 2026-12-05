@@ -16,7 +16,7 @@ import Quickshell.Services.Mpris
  * (OverlayCardLyrics.qml), the bar pill's popup and, optionally, the bar's media pill.
  * Settings: OverlaySettings.options.lyrics (Settings > Extras).
  * Source of truth: ~/.local/share/ii-overlay/quickshell/Lyrics.qml
- * (installed into ii by ~/.local/share/ii-overlay/apply-music.sh).
+ * (installed into ii by ~/.local/share/ii-overlay/apply/music.sh).
  */
 Singleton {
     id: root

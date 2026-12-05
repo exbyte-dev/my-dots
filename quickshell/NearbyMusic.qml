@@ -19,7 +19,7 @@ import Quickshell.Services.UPower
  * It can pause itself on battery. Everything it recognizes goes into a history file ("Heard today").
  * Settings: OverlaySettings.options.nearbyMusic (Settings > Extras).
  * Source of truth: ~/.local/share/ii-overlay/quickshell/NearbyMusic.qml
- * (installed into ii by ~/.local/share/ii-overlay/apply-music.sh).
+ * (installed into ii by ~/.local/share/ii-overlay/apply/music.sh).
  */
 Singleton {
     id: root

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Add the "Extras" page to ii's settings app, plus the OverlaySettings singleton
 # that the extras read. Idempotent; safe to run again after ii updates.
-#   apply-settings.sh           install / reinstall
-#   apply-settings.sh --remove  restore ii's settings.qml from ~/.cache/dots-hyprland, remove our files
+#   apply/settings.sh           install / reinstall
+#   apply/settings.sh --remove  restore ii's settings.qml from ~/.cache/dots-hyprland, remove our files
 set -uo pipefail
 O="$HOME/.local/share/ii-overlay"
 II="${II_DIR:-$HOME/.config/quickshell/ii}"
