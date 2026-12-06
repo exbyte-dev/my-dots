@@ -14,7 +14,7 @@ overwrites things.
 | **Redesigned bar**: floating pill islands, clock centred, workspaces + system load on the left, no window title, a **Claude Code menu** (new session, resume recent sessions, open in a recent project) in place of the Gemini button | `apply/bar-layout.sh` |
 | **Network meter** in the bar, and a RAM + CPU meter (no swap) | `apply/netspeed.sh`, `apply/bar-layout.sh` |
 | **Mic / camera in use** indicator in the bar (hover: which apps) | `apply/bar-layout.sh` |
-| **Nearby music** (continuous song recognition), **synced lyrics**, media pill with "heard today" | `apply/music.sh` |
+| **Nearby music** (continuous song recognition), **synced lyrics**, media pill (album art in a progress ring, prev/play/next on hover, scroll = that player's own volume, KDE Connect phones included) with "heard today" | `apply/music.sh` |
 | **Desktop cards**: now playing + lyrics, GitHub dev stats | `apply/desktop.sh` |
 | **Battery care** toggle (stop charging at 80%) and mouse/keyboard batteries in the battery popup | `apply/battery.sh`, `apply/battery-care.sh` |
 | **Sidebar audio sliders**: switch output/input device, per-app volume | `apply/audio.sh` |

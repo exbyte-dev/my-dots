@@ -199,8 +199,8 @@ Item { // Bar content region
                 // last on the left: shrinks (title elides) rather than run into the clock
                 Layout.fillWidth: true
                 Layout.minimumWidth: root.islandHeight * 2
-                Layout.maximumWidth: 320
-                padding: 6
+                Layout.maximumWidth: 340
+                padding: 3 // the art ring and the play button sit concentric with the rounded ends
 
                 OverlayMedia { // [rice-recovery] ii's Media + nearby songs, lyrics, heard today
                     Layout.fillWidth: true
